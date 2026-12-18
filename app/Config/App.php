@@ -18,6 +18,20 @@ class App extends BaseConfig
      */
     public string $baseURL = 'http://localhost/nutricion/';
 
+    public function __construct()
+    {
+        parent::__construct();
+        $envBase = getenv('APP_BASE_URL');
+        if ($envBase) {
+            $this->baseURL = rtrim($envBase, '/') . '/';
+        } elseif (! empty($_SERVER['HTTP_HOST'])) {
+            $scheme = ((! empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+                || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'))
+                ? 'https' : 'http';
+            $this->baseURL = $scheme . '://' . $_SERVER['HTTP_HOST'] . '/';
+        }
+    }
+
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.
      * If you want to accept multiple Hostnames, set this.
