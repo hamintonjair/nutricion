@@ -191,6 +191,28 @@ class Database extends Config
     {
         parent::__construct();
 
+        if (getenv('DB_HOST')) {
+            $this->default['hostname'] = getenv('DB_HOST');
+        }
+        if (getenv('DB_PORT')) {
+            $this->default['port'] = (int) getenv('DB_PORT');
+        }
+        if (getenv('DB_USER')) {
+            $this->default['username'] = getenv('DB_USER');
+        }
+        if (getenv('DB_PASS') !== false) {
+            $this->default['password'] = getenv('DB_PASS');
+        }
+        if (getenv('DB_NAME')) {
+            $this->default['database'] = getenv('DB_NAME');
+        }
+        if (getenv('DB_SSL') === 'true' || getenv('DB_SSL') === '1') {
+            $this->default['encrypt'] = [
+                'ssl_ca'     => '/etc/ssl/certs/ca-certificates.crt',
+                'ssl_verify' => true,
+            ];
+        }
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
