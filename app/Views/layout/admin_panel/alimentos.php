@@ -56,7 +56,10 @@
                                 <tr>
                                     <td class="text-center">
                                         <?php if (!empty($a['imagen_url'])): ?>
-                                            <img src="<?= esc($a['imagen_url']); ?>" alt="<?= esc($a['nombre']); ?>" loading="lazy" style="width:52px;height:40px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;">
+                                            <img src="<?= esc($a['imagen_url']); ?>" alt="<?= esc($a['nombre']); ?>" loading="lazy"
+                                                style="width:52px;height:40px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;cursor:zoom-in;"
+                                                title="Haz clic para ampliar"
+                                                onclick="Swal.fire({title:'<?= esc($a['nombre'], 'js'); ?>', text:'<?= esc($a['categoria'], 'js'); ?> • <?= $a['calorias']; ?> kcal / 100g', imageUrl:'<?= esc($a['imagen_url'], 'js'); ?>', imageAlt:'<?= esc($a['nombre'], 'js'); ?>', confirmButtonText:'Cerrar', confirmButtonColor:'#0f766e'})">
                                         <?php else: ?>
                                             <span class="text-muted"><i class="fas fa-apple-alt"></i></span>
                                         <?php endif; ?>
