@@ -79,14 +79,24 @@ class RecetaLocalModel extends Model
             $titulosMap = [];
             foreach ($existentes as $row) {
                 $titulosMap[mb_strtolower(trim((string) $row['titulo']))] = true;
-                // Poblar fotos reales por defecto si están vacías (sin sobrescribir fotos subidas por el admin)
+                // Actualizar fotos por defecto si están vacías o usaban URLs genéricas repetidas de Unsplash
+                // (nunca sobrescribe fotos personalizadas data:image/ subidas por el admin)
                 $upd = [];
                 $defs = self::imagenesPorDefecto((string) $row['titulo'], (string) $row['categoria'], (string) ($row['ingredientes'] ?? ''));
-                if (empty($row['imagen_url'])) {
-                    $upd['imagen_url'] = $defs['preparado'];
+                $imgAct = trim((string) ($row['imagen_url'] ?? ''));
+                $crudoAct = trim((string) ($row['imagen_crudo_url'] ?? ''));
+                $esCustomPrep = ($imgAct !== '' && strpos($imgAct, 'data:image/') === 0);
+                $esCustomCrudo = ($crudoAct !== '' && strpos($crudoAct, 'data:image/') === 0);
+
+                if (!$esCustomPrep && ($imgAct === '' || str_contains($imgAct, 'images.unsplash.com'))) {
+                    if ($imgAct !== $defs['preparado']) {
+                        $upd['imagen_url'] = $defs['preparado'];
+                    }
                 }
-                if (empty($row['imagen_crudo_url'])) {
-                    $upd['imagen_crudo_url'] = $defs['crudo'];
+                if (!$esCustomCrudo && ($crudoAct === '' || str_contains($crudoAct, 'images.unsplash.com'))) {
+                    if ($crudoAct !== $defs['crudo']) {
+                        $upd['imagen_crudo_url'] = $defs['crudo'];
+                    }
                 }
                 if (!empty($upd)) {
                     $db->table('recetas_catalogo')->where('id', $row['id'])->update($upd);
@@ -112,87 +122,25 @@ class RecetaLocalModel extends Model
 
     public static function imagenesPorDefecto(string $titulo, string $categoria, string $ingredientes = ''): array
     {
-        $txt = mb_strtolower($titulo . ' ' . $ingredientes);
-
-        // 1. Foto del plato preparado
-        if (str_contains($txt, 'salmón') || str_contains($txt, 'salmon')) {
-            $prep = 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=700&q=80';
-        } elseif (str_contains($txt, 'trucha') || str_contains($txt, 'mojarra') || str_contains($txt, 'tilapia')) {
-            $prep = 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=700&q=80';
-        } elseif (str_contains($txt, 'atún') || str_contains($txt, 'atun')) {
-            $prep = 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=700&q=80';
-        } elseif (str_contains($txt, 'ajiaco') || str_contains($txt, 'sancocho') || str_contains($txt, 'caldo') || str_contains($txt, 'changua') || str_contains($txt, 'sopa')) {
-            $prep = 'https://images.unsplash.com/photo-1547592180-85f173990554?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=700&q=80';
-        } elseif (str_contains($txt, 'crema de ahuyama')) {
-            $prep = 'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=700&q=80';
-        } elseif (str_contains($txt, 'arroz con pollo')) {
-            $prep = 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=700&q=80';
-        } elseif (str_contains($txt, 'curry')) {
-            $prep = 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=700&q=80';
-        } elseif (str_contains($txt, 'pasta')) {
-            $prep = 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=700&q=80';
-        } elseif (str_contains($txt, 'wrap')) {
-            $prep = 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=700&q=80';
-        } elseif (str_contains($txt, 'pollo') || str_contains($txt, 'pavo')) {
-            $prep = 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=700&q=80';
-        } elseif (str_contains($txt, 'res') || str_contains($txt, 'carne') || str_contains($txt, 'posta') || str_contains($txt, 'sobrebarriga') || str_contains($txt, 'bandeja')) {
-            $prep = 'https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=700&q=80';
-        } elseif (str_contains($txt, 'lenteja') || str_contains($txt, 'frijol') || str_contains($txt, 'calentado') || str_contains($txt, 'cazuela')) {
-            $prep = 'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=700&q=80';
-        } elseif (str_contains($txt, 'tofu') || str_contains($txt, 'quinua') || str_contains($txt, 'ceviche')) {
-            $prep = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=700&q=80';
-        } elseif (str_contains($txt, 'omelette') || str_contains($txt, 'tortilla española')) {
-            $prep = 'https://images.unsplash.com/photo-1510693206972-df098062cb71?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1506976785307-8732e854ad03?w=700&q=80';
-        } elseif (str_contains($txt, 'tostada')) {
-            $prep = 'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=700&q=80';
-        } elseif (str_contains($txt, 'arepa') || str_contains($txt, 'huevo') || str_contains($txt, 'perico')) {
-            $prep = 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1506976785307-8732e854ad03?w=700&q=80';
-        } elseif (str_contains($txt, 'avena')) {
-            $prep = 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=700&q=80';
-        } elseif (str_contains($txt, 'yogur') || str_contains($txt, 'sorbete')) {
-            $prep = 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=700&q=80';
-        } elseif (str_contains($txt, 'batido verde')) {
-            $prep = 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=700&q=80';
-        } elseif (str_contains($txt, 'batido')) {
-            $prep = 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=700&q=80';
-        } elseif (str_contains($txt, 'hummus')) {
-            $prep = 'https://images.unsplash.com/photo-1577805947697-89e18249d767?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=700&q=80';
-        } elseif (str_contains($txt, 'manzana')) {
-            $prep = 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=700&q=80';
-        } elseif (str_contains($txt, 'salpicón') || str_contains($txt, 'salpicon')) {
-            $prep = 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=700&q=80';
-        } elseif (str_contains($txt, 'chía') || str_contains($txt, 'mango')) {
-            $prep = 'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1553279768-865429fa0078?w=700&q=80';
-        } else {
-            $prep = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80';
-            $crudo = 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=700&q=80';
+        static $mapa = null;
+        if ($mapa === null) {
+            $path = __DIR__ . '/catalog_recetas_images.php';
+            $mapa = file_exists($path) ? require $path : [];
         }
-
-        return ['preparado' => $prep, 'crudo' => $crudo];
+        if (isset($mapa[$titulo])) {
+            return $mapa[$titulo];
+        }
+        // Búsqueda insensible a mayúsculas/espacios
+        $keyNorm = mb_strtolower(trim($titulo));
+        foreach ($mapa as $k => $vals) {
+            if (mb_strtolower(trim($k)) === $keyNorm) {
+                return $vals;
+            }
+        }
+        return [
+            'preparado' => 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80',
+            'crudo'     => 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=700&q=80',
+        ];
     }
 
     public function buscarPorIngrediente(string $q): array
