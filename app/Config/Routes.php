@@ -7,12 +7,14 @@ use CodeIgniter\Router\RouteCollection;
  */
 $routes->get('/', 'LoginController::index');
 $routes->get('/login', 'LoginController::index');
+$routes->get('/login/authenticate', static fn() => redirect()->to(base_url(!empty(session()->get('logged_in')) ? (session()->get('rol') === 'admin' ? '/admin' : '/dashboard') : '/login')));
 $routes->post('/login/authenticate', 'LoginController::authenticate');
 $routes->post('/login/recuperar', 'LoginController::recuperarPassword');
 $routes->get('/logout', 'LoginController::logout');
 
 // registro
 $routes->get('/registro', 'RegistroController::registro');
+$routes->get('/registro/guardarRegistro', static fn() => redirect()->to(base_url('/registro')));
 $routes->post('/registro/guardarRegistro', 'RegistroController::guardarRegistro');
 $routes->post('/authenticate', 'RegistroController::authenticate');
 
