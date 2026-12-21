@@ -9,6 +9,7 @@ $imc = ($peso > 0 && $altM > 0) ? round($peso / ($altM * $altM), 1) : '—';
 <head>
     <meta charset="UTF-8">
     <title>Plan Nutricional Semanal — <?= esc($marca['nombre'] ?? 'NutriPlan Pro'); ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= !empty($marca['logo']) ? esc($marca['logo']) : base_url('assets/img/favicon.svg?v=2'); ?>">
     <style>
         body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; margin: 24px; }
         .top-bar { background: #0f766e; color: #fff; padding: 18px 24px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }

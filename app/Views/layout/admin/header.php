@@ -7,6 +7,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($marcaApp['nombre']); ?> | Planificación Nutricional</title>
+    <link rel="icon" type="image/svg+xml" href="<?= !empty($marcaApp['logo']) ? esc($marcaApp['logo']) : base_url('assets/img/favicon.svg?v=2'); ?>">
+    <link rel="shortcut icon" href="<?= !empty($marcaApp['logo']) ? esc($marcaApp['logo']) : base_url('assets/img/favicon.svg?v=2'); ?>">
     <!-- GLOBAL MAINLY STYLES-->
     <link href="<?= base_url('assets/vendors/bootstrap/dist/css/bootstrap.min.css'); ?>" rel="stylesheet" />
     <link href="<?= base_url('assets/vendors/font-awesome/css/font-awesome.min.css'); ?>" rel="stylesheet" />

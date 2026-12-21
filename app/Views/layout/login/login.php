@@ -6,6 +6,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($marcaApp['nombre']); ?> | Iniciar Sesión</title>
+    <link rel="icon" type="image/svg+xml" href="<?= !empty($marcaApp['logo']) ? esc($marcaApp['logo']) : base_url('assets/img/favicon.svg?v=2'); ?>">
+    <link rel="shortcut icon" href="<?= !empty($marcaApp['logo']) ? esc($marcaApp['logo']) : base_url('assets/img/favicon.svg?v=2'); ?>">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
