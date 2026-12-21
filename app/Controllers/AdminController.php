@@ -257,6 +257,18 @@ class AdminController extends BaseController
             $data['imagen_url'] = null;
         }
 
+        $eliminarCrudo = $this->request->getPost('eliminar_imagen_crudo') === '1';
+        $imgCrudo = $this->request->getFile('imagen_crudo');
+        if ($imgCrudo && $imgCrudo->isValid() && !$imgCrudo->hasMoved() && $imgCrudo->getSize() <= 3 * 1024 * 1024) {
+            $mime2 = $imgCrudo->getMimeType() ?: 'image/jpeg';
+            $bytes2 = file_get_contents($imgCrudo->getTempName());
+            if ($bytes2 !== false) {
+                $data['imagen_crudo_url'] = 'data:' . $mime2 . ';base64,' . base64_encode($bytes2);
+            }
+        } elseif ($eliminarCrudo && $id > 0) {
+            $data['imagen_crudo_url'] = null;
+        }
+
         if ($id > 0) {
             $this->recetaModel->update($id, $data);
             return $this->response->setJSON(['ok' => true, 'message' => 'Receta actualizada correctamente.']);
@@ -305,6 +317,17 @@ class AdminController extends BaseController
             'fibra'         => max(0, (float) $this->request->getPost('fibra')),
             'estado'        => 1,
         ];
+
+        $imgAl = $this->request->getFile('imagen');
+        if ($imgAl && $imgAl->isValid() && !$imgAl->hasMoved() && $imgAl->getSize() <= 3 * 1024 * 1024) {
+            $mimeA = $imgAl->getMimeType() ?: 'image/jpeg';
+            $bytesA = file_get_contents($imgAl->getTempName());
+            if ($bytesA !== false) {
+                $data['imagen_url'] = 'data:' . $mimeA . ';base64,' . base64_encode($bytesA);
+            }
+        } elseif ($id <= 0) {
+            $data['imagen_url'] = AlimentoLocalModel::imagenPorDefecto($data['nombre'], $data['categoria']);
+        }
 
         if ($id > 0) {
             $this->alimentoModel->update($id, $data);

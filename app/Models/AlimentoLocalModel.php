@@ -18,6 +18,7 @@ class AlimentoLocalModel extends Model
         'carbohidratos',
         'grasas',
         'fibra',
+        'imagen_url',
         'estado',
     ];
 
@@ -47,20 +48,32 @@ class AlimentoLocalModel extends Model
                     `carbohidratos` DECIMAL(6,1) NOT NULL DEFAULT 0,
                     `grasas` DECIMAL(6,1) NOT NULL DEFAULT 0,
                     `fibra` DECIMAL(6,1) NOT NULL DEFAULT 0,
+                    `imagen_url` LONGTEXT NULL,
                     `estado` TINYINT(1) NOT NULL DEFAULT 1,
                     PRIMARY KEY (`id`)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
             ");
 
-            $existentes = $db->table('alimentos_catalogo')->select('nombre')->get()->getResultArray();
+            $colImg = $db->query("SHOW COLUMNS FROM `alimentos_catalogo` LIKE 'imagen_url'")->getResultArray();
+            if (empty($colImg)) {
+                $db->query("ALTER TABLE `alimentos_catalogo` ADD COLUMN `imagen_url` LONGTEXT NULL AFTER `fibra`");
+            }
+
+            $existentes = $db->table('alimentos_catalogo')->select('id, nombre, categoria, imagen_url')->get()->getResultArray();
             $nombresMap = [];
             foreach ($existentes as $row) {
                 $nombresMap[mb_strtolower(trim((string) $row['nombre']))] = true;
+                if (empty($row['imagen_url'])) {
+                    $db->table('alimentos_catalogo')->where('id', $row['id'])->update([
+                        'imagen_url' => self::imagenPorDefecto((string) $row['nombre'], (string) $row['categoria']),
+                    ]);
+                }
             }
             $nuevos = [];
             foreach ($this->alimentosIniciales() as $al) {
                 $k = mb_strtolower(trim((string) $al['nombre']));
                 if (!isset($nombresMap[$k])) {
+                    $al['imagen_url'] = self::imagenPorDefecto((string) $al['nombre'], (string) $al['categoria']);
                     $nuevos[] = $al;
                 }
             }
@@ -70,6 +83,34 @@ class AlimentoLocalModel extends Model
         } catch (\Throwable $e) {
             log_message('error', 'Error asegurando alimentos_catalogo: ' . $e->getMessage());
         }
+    }
+
+    public static function imagenPorDefecto(string $nombre, string $categoria): string
+    {
+        $n = mb_strtolower($nombre);
+        if (str_contains($n, 'pollo') || str_contains($n, 'pavo')) return 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=500&q=80';
+        if (str_contains($n, 'huevo') || str_contains($n, 'clara')) return 'https://images.unsplash.com/photo-1506976785307-8732e854ad03?w=500&q=80';
+        if (str_contains($n, 'salmón') || str_contains($n, 'salmon') || str_contains($n, 'trucha') || str_contains($n, 'mojarra') || str_contains($n, 'tilapia') || str_contains($n, 'róbalo') || str_contains($n, 'atún')) return 'https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=500&q=80';
+        if (str_contains($n, 'res') || str_contains($n, 'carne') || str_contains($n, 'sobrebarriga') || str_contains($n, 'hígado')) return 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=500&q=80';
+        if (str_contains($n, 'aguacate')) return 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=500&q=80';
+        if (str_contains($n, 'brócoli')) return 'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=500&q=80';
+        if (str_contains($n, 'espinaca') || str_contains($n, 'lechuga')) return 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=500&q=80';
+        if (str_contains($n, 'banano') || str_contains($n, 'plátano')) return 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500&q=80';
+        if (str_contains($n, 'manzana')) return 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500&q=80';
+        if (str_contains($n, 'fresa') || str_contains($n, 'mora') || str_contains($n, 'arándano')) return 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=500&q=80';
+        if (str_contains($n, 'mango')) return 'https://images.unsplash.com/photo-1553279768-865429fa0078?w=500&q=80';
+        if (str_contains($n, 'piña')) return 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=500&q=80';
+        if (str_contains($n, 'papa') || str_contains($n, 'yuca') || str_contains($n, 'ñame') || str_contains($n, 'arracacha') || str_contains($n, 'batata')) return 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=500&q=80';
+        if (str_contains($n, 'queso') || str_contains($n, 'cuajada') || str_contains($n, 'suero')) return 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=500&q=80';
+        if (str_contains($n, 'yogur') || str_contains($n, 'leche') || str_contains($n, 'bebida')) return 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80';
+        if (str_contains($n, 'almendra') || str_contains($n, 'nuez') || str_contains($n, 'nueces') || str_contains($n, 'maní') || str_contains($n, 'chía')) return 'https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500&q=80';
+        if (str_contains($n, 'avena') || str_contains($n, 'arroz') || str_contains($n, 'quinua') || str_contains($n, 'arepa') || str_contains($n, 'pan') || str_contains($n, 'pasta')) return 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=500&q=80';
+        if (str_contains($n, 'lenteja') || str_contains($n, 'frijol') || str_contains($n, 'fríjol') || str_contains($n, 'garbanzo') || str_contains($n, 'arveja')) return 'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=500&q=80';
+
+        $cat = mb_strtolower($categoria);
+        if (str_contains($cat, 'fruta')) return 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=500&q=80';
+        if (str_contains($cat, 'grasa')) return 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=500&q=80';
+        return 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&q=80';
     }
 
     public function buscar(string $q = '', ?float $maxCalorias = null): array

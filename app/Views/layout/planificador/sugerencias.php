@@ -70,8 +70,12 @@
                     <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
                 </div>
                 <div class="modal-body">
-                    <div id="dr_img_wrap" class="mb-3 text-center" style="display:none;">
-                        <img id="dr_img" src="" alt="Imagen de la receta" style="max-height:260px;width:100%;object-fit:cover;border-radius:12px;border:1px solid #e2e8f0;">
+                    <div id="dr_img_wrap" class="mb-3" style="display:none;">
+                        <div class="position-relative text-center mb-2">
+                            <img id="dr_img" src="" alt="Imagen de la receta" style="max-height:270px;width:100%;object-fit:cover;border-radius:12px;border:1px solid #e2e8f0;">
+                            <span id="dr_img_badge" class="badge position-absolute" style="bottom:10px;left:12px;background:rgba(15,118,110,0.92);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;">Plato Preparado</span>
+                        </div>
+                        <div id="dr_thumbs" class="d-flex justify-content-center" style="gap:10px;"></div>
                     </div>
                     <div id="dr_macros" class="alert alert-success small mb-3"></div>
                     <div class="row">
@@ -109,16 +113,20 @@ function normTxt(s) {
 
 function renderCardReceta(r, idx) {
     const imgHtml = r.imagen_url
-        ? `<img src="${r.imagen_url}" alt="${r.titulo}" style="width:100%;height:175px;object-fit:cover;">`
+        ? `<img src="${r.imagen_url}" alt="${r.titulo}" loading="lazy" style="width:100%;height:180px;object-fit:cover;">`
         : `<div class="d-flex align-items-center justify-content-center" style="height:120px;background:linear-gradient(135deg,#ecfdf5 0%,#ccfbf1 100%);color:#0f766e;">
                <div class="text-center"><i class="fas fa-utensils fa-2x mb-1"></i><div class="small font-weight-bold">${r.categoria}</div></div>
            </div>`;
+    const badgeFotos = (r.imagen_url && r.imagen_crudo_url)
+        ? `<span class="badge position-absolute" style="bottom:10px;right:10px;background:rgba(15,23,42,0.78);color:#fff;padding:4px 9px;border-radius:16px;font-size:11px;"><i class="fas fa-images mr-1"></i>2 fotos (Preparado + Crudo)</span>`
+        : '';
     return `<div class="col-lg-4 col-md-6 mb-4">
         <div class="card nutri-card h-100 d-flex flex-column" style="overflow:hidden;">
             <div class="position-relative" style="cursor:pointer;" onclick="verDetalleRecetaPorId(${r.id})">
                 ${imgHtml}
                 <span class="badge badge-success position-absolute" style="top:10px;left:10px;padding:5px 10px;">${r.categoria}</span>
                 <span class="badge badge-info text-capitalize position-absolute" style="top:10px;right:10px;padding:5px 10px;">${r.tipo_dieta}</span>
+                ${badgeFotos}
             </div>
             <div class="card-body d-flex flex-column">
                 <h5 class="font-weight-bold text-dark mb-2" style="font-size:16px;">${r.titulo}</h5>
@@ -192,14 +200,31 @@ function limpiarFiltrosRecetario() {
     filtrarYPaginarRecetas(1);
 }
 
+function cambiarFotoModalReceta(url, etiqueta) {
+    document.getElementById('dr_img').src = url;
+    document.getElementById('dr_img_badge').textContent = etiqueta;
+}
+
 function verDetalleRecetaPorId(id) {
     const r = TODAS_RECETAS.find(x => Number(x.id) === Number(id));
     if (!r) return;
     document.getElementById('dr_titulo').textContent = r.titulo;
     document.getElementById('dr_sub').textContent = `${r.categoria} • Dieta ${r.tipo_dieta} • ${r.tiempo_min} min • Objetivo: ${r.objetivo}`;
     const imgWrap = document.getElementById('dr_img_wrap');
-    if (r.imagen_url) {
-        document.getElementById('dr_img').src = r.imagen_url;
+    const thumbs = document.getElementById('dr_thumbs');
+    const fotos = [];
+    if (r.imagen_url) fotos.push({ url: r.imagen_url, lbl: 'Plato Preparado' });
+    if (r.imagen_crudo_url) fotos.push({ url: r.imagen_crudo_url, lbl: 'Alimento Crudo / Ingredientes' });
+
+    if (fotos.length > 0) {
+        cambiarFotoModalReceta(fotos[0].url, fotos[0].lbl);
+        thumbs.innerHTML = fotos.map((f, idx) => `
+            <button type="button" class="btn btn-sm ${idx === 0 ? 'btn-success' : 'btn-outline-success'} d-flex align-items-center" style="gap:6px;"
+                onclick="cambiarFotoModalReceta('${f.url.replace(/'/g, "\\'")}', '${f.lbl}')">
+                <img src="${f.url}" style="width:32px;height:24px;object-fit:cover;border-radius:4px;">
+                <span>${f.lbl}</span>
+            </button>
+        `).join('');
         imgWrap.style.display = 'block';
     } else {
         imgWrap.style.display = 'none';

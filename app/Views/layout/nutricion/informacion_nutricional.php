@@ -56,7 +56,14 @@
                         <tbody>
                             <?php foreach (($alimentos ?? []) as $a): ?>
                                 <tr data-nombre="<?= strtolower(esc($a['nombre'])); ?>" data-cat="<?= strtolower(esc($a['categoria'])); ?>" data-cal="<?= (float) $a['calorias']; ?>">
-                                    <td class="font-weight-bold"><?= esc($a['nombre']); ?></td>
+                                    <td class="font-weight-bold">
+                                        <div class="d-flex align-items-center" style="gap:10px;">
+                                            <?php if (!empty($a['imagen_url'])): ?>
+                                                <img src="<?= esc($a['imagen_url']); ?>" alt="<?= esc($a['nombre']); ?>" loading="lazy" style="width:44px;height:36px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;flex-shrink:0;">
+                                            <?php endif; ?>
+                                            <span><?= esc($a['nombre']); ?></span>
+                                        </div>
+                                    </td>
                                     <td><span class="badge badge-info"><?= esc($a['categoria']); ?></span></td>
                                     <td class="text-right font-weight-bold text-success"><?= $a['calorias']; ?></td>
                                     <td class="text-right"><?= $a['proteinas']; ?></td>

@@ -42,6 +42,7 @@
                     <table class="table table-striped table-bordered align-middle" id="tblAdminAlimentos" style="width:100%;">
                         <thead class="thead-dark">
                             <tr>
+                                <th style="width:68px;">Foto</th>
                                 <th>Alimento</th>
                                 <th>Categoría</th>
                                 <th>Porción</th>
@@ -53,6 +54,13 @@
                         <tbody>
                             <?php foreach ($alimentos as $a): ?>
                                 <tr>
+                                    <td class="text-center">
+                                        <?php if (!empty($a['imagen_url'])): ?>
+                                            <img src="<?= esc($a['imagen_url']); ?>" alt="<?= esc($a['nombre']); ?>" loading="lazy" style="width:52px;height:40px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;">
+                                        <?php else: ?>
+                                            <span class="text-muted"><i class="fas fa-apple-alt"></i></span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="font-weight-bold"><?= esc($a['nombre']); ?></td>
                                     <td><span class="badge badge-info"><?= esc($a['categoria']); ?></span></td>
                                     <td><?= (int) $a['porcion_g']; ?> g</td>
@@ -79,7 +87,7 @@
                     <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
                 </div>
                 <div class="modal-body">
-                    <form id="frmAlimento">
+                    <form id="frmAlimento" enctype="multipart/form-data">
                         <input type="hidden" name="id" id="al_id" value="0">
                         <div class="form-group">
                             <label class="font-weight-bold">Nombre del alimento *</label>
@@ -111,6 +119,10 @@
                         <div class="row">
                             <div class="col-md-6 form-group"><label>Grasas (g)</label><input type="number" step="0.1" class="form-control" name="grasas" id="al_gras" required></div>
                             <div class="col-md-6 form-group"><label>Fibra (g)</label><input type="number" step="0.1" class="form-control" name="fibra" id="al_fib" value="0"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="small font-weight-bold">Imagen del alimento (opcional, máx. 3 MB)</label>
+                            <input type="file" class="form-control-file" name="imagen" accept="image/jpeg,image/png,image/webp">
                         </div>
                         <div class="text-right">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
@@ -167,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function() {
         language: { url: 'https://cdn.datatables.net/plug-ins/1.12.1/i18n/es-ES.json' }
     });
     document.getElementById('filAlCat').addEventListener('change', function() {
-        dtAlimentos.column(1).search(this.value).draw();
+        dtAlimentos.column(2).search(this.value).draw();
     });
     document.getElementById('frmAlimento').addEventListener('submit', function(e) {
         e.preventDefault();

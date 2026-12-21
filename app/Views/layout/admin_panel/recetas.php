@@ -48,7 +48,7 @@
                     <table class="table table-striped table-bordered align-middle" id="tblAdminRecetas" style="width:100%;">
                         <thead class="thead-dark">
                             <tr>
-                                <th style="width:74px;">Imagen</th>
+                                <th style="width:128px;">Imágenes</th>
                                 <th>Receta</th>
                                 <th>Categoría / Dieta</th>
                                 <th>Objetivo</th>
@@ -59,13 +59,18 @@
                         <tbody>
                             <?php foreach ($recetas as $r):
                                 $tieneImg = !empty($r['imagen_url']);
+                                $tieneCrudo = !empty($r['imagen_crudo_url']);
                             ?>
                                 <tr>
-                                    <td class="text-center">
+                                    <td class="text-center text-nowrap">
                                         <?php if ($tieneImg): ?>
-                                            <img src="<?= esc($r['imagen_url']); ?>" alt="Foto" style="width:62px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;">
-                                        <?php else: ?>
-                                            <div class="d-inline-flex align-items-center justify-content-center rounded" style="width:62px;height:46px;background:#ecfdf5;color:#0f766e;border:1px dashed #a7f3d0;">
+                                            <img src="<?= esc($r['imagen_url']); ?>" alt="Preparado" title="Plato preparado" loading="lazy" style="width:54px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;">
+                                        <?php endif; ?>
+                                        <?php if ($tieneCrudo): ?>
+                                            <img src="<?= esc($r['imagen_crudo_url']); ?>" alt="Crudo" title="Ingredientes / Crudo" loading="lazy" style="width:54px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;margin-left:4px;">
+                                        <?php endif; ?>
+                                        <?php if (!$tieneImg && !$tieneCrudo): ?>
+                                            <div class="d-inline-flex align-items-center justify-content-center rounded" style="width:62px;height:42px;background:#ecfdf5;color:#0f766e;border:1px dashed #a7f3d0;">
                                                 <i class="fas fa-utensils"></i>
                                             </div>
                                         <?php endif; ?>
@@ -108,6 +113,7 @@
                     <form id="frmReceta" enctype="multipart/form-data">
                         <input type="hidden" name="id" id="rec_id" value="0">
                         <input type="hidden" name="eliminar_imagen" id="rec_eliminar_img" value="0">
+                        <input type="hidden" name="eliminar_imagen_crudo" id="rec_eliminar_img_crudo" value="0">
                         <div class="row">
                             <div class="col-md-8 form-group">
                                 <label class="font-weight-bold">Título de la receta *</label>
@@ -163,18 +169,28 @@
                                 <textarea class="form-control" name="preparacion" id="rec_prep" rows="5" required></textarea>
                             </div>
                         </div>
-                        <div class="row align-items-center">
-                            <div class="col-md-5 form-group">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
                                 <label class="font-weight-bold">Alérgenos</label>
                                 <input type="text" class="form-control" name="alergenos" id="rec_alerg" placeholder="Ej: lactosa, gluten, huevo">
                             </div>
-                            <div class="col-md-7 form-group">
-                                <label class="font-weight-bold">Imagen de la receta (JPG, PNG, WEBP — máx. 3 MB)</label>
+                            <div class="col-md-6 form-group">
+                                <label class="font-weight-bold small">Foto 1: Plato Preparado (máx. 3 MB)</label>
                                 <input type="file" class="form-control-file" name="imagen" id="rec_imagen_input" accept="image/jpeg,image/png,image/webp">
-                                <div id="rec_preview_box" class="mt-2 p-2 border rounded bg-light d-none align-items-center justify-content-between" style="gap:10px;">
-                                    <img id="rec_preview_img" src="" alt="Vista previa" style="max-height:74px;max-width:130px;object-fit:cover;border-radius:8px;">
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="quitarImagenReceta()">
-                                        <i class="fas fa-trash mr-1"></i> Eliminar imagen
+                                <div id="rec_preview_box" class="mt-2 p-2 border rounded bg-light d-none align-items-center justify-content-between" style="gap:8px;">
+                                    <img id="rec_preview_img" src="" alt="Preparado" style="max-height:64px;max-width:110px;object-fit:cover;border-radius:6px;">
+                                    <button type="button" class="btn btn-xs btn-outline-danger" onclick="quitarImagenReceta()">
+                                        <i class="fas fa-trash mr-1"></i> Quitar
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="font-weight-bold small">Foto 2: Alimento Crudo / Ingredientes (máx. 3 MB)</label>
+                                <input type="file" class="form-control-file" name="imagen_crudo" id="rec_imagen_crudo_input" accept="image/jpeg,image/png,image/webp">
+                                <div id="rec_preview_crudo_box" class="mt-2 p-2 border rounded bg-light d-none align-items-center justify-content-between" style="gap:8px;">
+                                    <img id="rec_preview_crudo_img" src="" alt="Crudo" style="max-height:64px;max-width:110px;object-fit:cover;border-radius:6px;">
+                                    <button type="button" class="btn btn-xs btn-outline-danger" onclick="quitarImagenCrudoReceta()">
+                                        <i class="fas fa-trash mr-1"></i> Quitar
                                     </button>
                                 </div>
                             </div>
@@ -218,18 +234,41 @@ function quitarImagenReceta() {
     mostrarPreviewReceta('');
 }
 
+function mostrarPreviewCrudo(src) {
+    const box = document.getElementById('rec_preview_crudo_box');
+    const img = document.getElementById('rec_preview_crudo_img');
+    if (src) {
+        img.src = src;
+        box.classList.remove('d-none');
+        box.classList.add('d-flex');
+    } else {
+        img.src = '';
+        box.classList.add('d-none');
+        box.classList.remove('d-flex');
+    }
+}
+
+function quitarImagenCrudoReceta() {
+    document.getElementById('rec_imagen_crudo_input').value = '';
+    document.getElementById('rec_eliminar_img_crudo').value = '1';
+    mostrarPreviewCrudo('');
+}
+
 function nuevaReceta() {
     document.getElementById('frmReceta').reset();
     document.getElementById('rec_id').value = '0';
     document.getElementById('rec_eliminar_img').value = '0';
+    document.getElementById('rec_eliminar_img_crudo').value = '0';
     document.getElementById('rec_modal_title').textContent = 'Nueva Receta Saludable';
     mostrarPreviewReceta('');
+    mostrarPreviewCrudo('');
     $('#modalReceta').modal('show');
 }
 
 function editarReceta(r) {
     document.getElementById('rec_id').value = r.id;
     document.getElementById('rec_eliminar_img').value = '0';
+    document.getElementById('rec_eliminar_img_crudo').value = '0';
     document.getElementById('rec_modal_title').textContent = 'Editar Receta #' + r.id;
     document.getElementById('rec_titulo').value = r.titulo || '';
     document.getElementById('rec_categoria').value = r.categoria || 'Almuerzo';
@@ -244,7 +283,9 @@ function editarReceta(r) {
     document.getElementById('rec_prep').value = r.preparacion || '';
     document.getElementById('rec_alerg').value = r.alergenos || '';
     document.getElementById('rec_imagen_input').value = '';
+    document.getElementById('rec_imagen_crudo_input').value = '';
     mostrarPreviewReceta(r.imagen_url || '');
+    mostrarPreviewCrudo(r.imagen_crudo_url || '');
     $('#modalReceta').modal('show');
 }
 
@@ -287,6 +328,16 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('rec_eliminar_img').value = '0';
             const reader = new FileReader();
             reader.onload = ev => mostrarPreviewReceta(ev.target.result);
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.getElementById('rec_imagen_crudo_input').addEventListener('change', function() {
+        const file = this.files && this.files[0];
+        if (file) {
+            document.getElementById('rec_eliminar_img_crudo').value = '0';
+            const reader = new FileReader();
+            reader.onload = ev => mostrarPreviewCrudo(ev.target.result);
             reader.readAsDataURL(file);
         }
     });
