@@ -34,12 +34,10 @@ return [
         'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Pangasius_meat.jpg/330px-Pangasius_meat.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Bowl de Lentejas Guisadas con Arroz Integral y Aguacate' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/3_types_of_lentil.png/330px-3_types_of_lentil.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/EgFoodLentilSoup.jpg/330px-EgFoodLentilSoup.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/EgFoodLentilSoup.jpg/330px-EgFoodLentilSoup.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Ensalada Mediterránea de Atún, Garbanzos y Pepino' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Tuna_fish_sandwiches_for_the_National_School_Lunch_Program_%281%29.jpg/330px-Tuna_fish_sandwiches_for_the_National_School_Lunch_Program_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Salad_platter.jpg/330px-Salad_platter.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Nizza-Salat_an_der_F_Mittelmeerk%C3%BCste.JPG/330px-Nizza-Salat_an_der_F_Mittelmeerk%C3%BCste.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Lomo de Res Magro con Batata Asada y Ensalada Verde' => [
         'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Steak_with_shitaki_mushrooms.jpg/330px-Steak_with_shitaki_mushrooms.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
@@ -50,12 +48,10 @@ return [
         'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Khyma_and_Basmati_rice.jpg/330px-Khyma_and_Basmati_rice.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Filete de Tilapia al Ajillo con Plátano Asado y Ensalada' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Frito_gaditano-_2009.jpg/330px-Frito_gaditano-_2009.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://upload.wikimedia.org/wikipedia/commons/3/39/Allium_sativum_Woodwill_1793.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+        'preparado' => 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=700&q=80',
     ],
     'Pasta Integral con Pollo, Espinaca y Tomate Natural' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Spaghettoni.jpg/330px-Spaghettoni.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg/330px-%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=700&q=80',
     ],
     'Pollo al Curry con Leche de Coco y Coliflor' => [
         'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg/330px-Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
@@ -90,16 +86,13 @@ return [
         'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Coriandrum_sativum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-193.jpg/330px-Coriandrum_sativum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-193.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Manzana Verde con Mantequilla de Almendras y Canela' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Applesauce.jpg/330px-Applesauce.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Breville_Boss-_Almond_Butter_%28square_crop%29.jpg/330px-Breville_Boss-_Almond_Butter_%28square_crop%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Hot_and_Sweet_Baked_Apples_-_50495578482.jpg/330px-Hot_and_Sweet_Baked_Apples_-_50495578482.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Hummus Casero con Bastones de Zanahoria y Apio' => [
         'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Lebanese_style_hummus.jpg/330px-Lebanese_style_hummus.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Tahina.JPG/330px-Tahina.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Batido Post-Entreno de Proteína, Avena y Cacao' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Strawberry_milk_shake_%28cropped%29.jpg/330px-Strawberry_milk_shake_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Cocoa_press_cake.jpg/330px-Cocoa_press_cake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=700&q=80',
     ],
     'Pudding de Chía con Mango y Coco' => [
         'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Kheer_with_condensed_milk..JPG/330px-Kheer_with_condensed_milk..JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
@@ -110,8 +103,7 @@ return [
         'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Minze.jpg/330px-Minze.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Huevos Cocidos con Guacamole Rápido' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/0.2014_Ostereier_zum_Fr%C3%BChst%C3%BCck%2C_Beskiden%2C_Nowotaniec.jpg/330px-0.2014_Ostereier_zum_Fr%C3%BChst%C3%BCck%2C_Beskiden%2C_Nowotaniec.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Guacamole_IMGP1271.jpg/330px-Guacamole_IMGP1271.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Guacamole_IMGP1271.jpg/330px-Guacamole_IMGP1271.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Ceviche Saludable de Champiñones y Mango' => [
         'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Cebiche_de_corvina.JPG/330px-Cebiche_de_corvina.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
@@ -154,12 +146,10 @@ return [
         'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/El_Coyote_Market_%26_Deli_-_February_2023_-_Sarah_Stierch_02.jpg/330px-El_Coyote_Market_%26_Deli_-_February_2023_-_Sarah_Stierch_02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Mojarra Roja al Horno Estilo Caribe con Patacón Fit' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/13-08-06-abu-dhabi-marina-mall-64.jpg/330px-13-08-06-abu-dhabi-marina-mall-64.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/P1030323.JPG/330px-P1030323.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=700&q=80',
     ],
     'Trucha a la Plancha del Eje Cafetero con Papa Criolla Asada' => [
-        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Salmo_trutta.jpg/330px-Salmo_trutta.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-        'crudo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Rosemary_in_bloom.JPG/330px-Rosemary_in_bloom.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+        'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Sole_Meuniere_with_Shrimp.jpg/330px-Sole_Meuniere_with_Shrimp.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
     ],
     'Sudado de Pollo Criollo con Papa, Yuca y Ensalada' => [
         'preparado' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Chicken_mull.jpg/330px-Chicken_mull.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',

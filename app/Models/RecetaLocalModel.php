@@ -84,19 +84,13 @@ class RecetaLocalModel extends Model
                 $upd = [];
                 $defs = self::imagenesPorDefecto((string) $row['titulo'], (string) $row['categoria'], (string) ($row['ingredientes'] ?? ''));
                 $imgAct = trim((string) ($row['imagen_url'] ?? ''));
-                $crudoAct = trim((string) ($row['imagen_crudo_url'] ?? ''));
                 $esCustomPrep = ($imgAct !== '' && strpos($imgAct, 'data:image/') === 0);
-                $esCustomCrudo = ($crudoAct !== '' && strpos($crudoAct, 'data:image/') === 0);
 
-                if (!$esCustomPrep && ($imgAct === '' || str_contains($imgAct, 'images.unsplash.com'))) {
-                    if ($imgAct !== $defs['preparado']) {
-                        $upd['imagen_url'] = $defs['preparado'];
-                    }
+                if (!$esCustomPrep && $imgAct !== $defs['preparado']) {
+                    $upd['imagen_url'] = $defs['preparado'];
                 }
-                if (!$esCustomCrudo && ($crudoAct === '' || str_contains($crudoAct, 'images.unsplash.com'))) {
-                    if ($crudoAct !== $defs['crudo']) {
-                        $upd['imagen_crudo_url'] = $defs['crudo'];
-                    }
+                if (!empty($row['imagen_crudo_url']) && strpos((string) $row['imagen_crudo_url'], 'data:image/') !== 0) {
+                    $upd['imagen_crudo_url'] = null;
                 }
                 if (!empty($upd)) {
                     $db->table('recetas_catalogo')->where('id', $row['id'])->update($upd);
@@ -108,7 +102,7 @@ class RecetaLocalModel extends Model
                 if (!isset($titulosMap[$k])) {
                     $defs = self::imagenesPorDefecto((string) $rec['titulo'], (string) $rec['categoria'], (string) ($rec['ingredientes'] ?? ''));
                     $rec['imagen_url'] = $defs['preparado'];
-                    $rec['imagen_crudo_url'] = $defs['crudo'];
+                    $rec['imagen_crudo_url'] = null;
                     $nuevas[] = $rec;
                 }
             }
