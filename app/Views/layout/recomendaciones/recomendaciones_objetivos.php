@@ -20,7 +20,10 @@
         <div class="row">
             <?php foreach (($recetas ?? []) as $r): ?>
                 <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="card nutri-card h-100 d-flex flex-column">
+                    <div class="card nutri-card h-100 d-flex flex-column" style="overflow:hidden;">
+                        <?php if (!empty($r['imagen_url'])): ?>
+                            <img src="<?= esc($r['imagen_url']); ?>" alt="<?= esc($r['titulo']); ?>" style="width:100%;height:165px;object-fit:cover;">
+                        <?php endif; ?>
                         <div class="card-header bg-white border-0 pb-0 d-flex justify-content-between">
                             <span class="badge badge-success px-2 py-1"><?= esc($r['categoria']); ?></span>
                             <span class="badge badge-primary text-capitalize px-2 py-1"><?= esc($r['objetivo']); ?></span>

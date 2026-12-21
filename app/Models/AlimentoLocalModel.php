@@ -52,9 +52,20 @@ class AlimentoLocalModel extends Model
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
             ");
 
-            $count = (int) $db->table('alimentos_catalogo')->countAllResults();
-            if ($count === 0) {
-                $db->table('alimentos_catalogo')->insertBatch($this->alimentosIniciales());
+            $existentes = $db->table('alimentos_catalogo')->select('nombre')->get()->getResultArray();
+            $nombresMap = [];
+            foreach ($existentes as $row) {
+                $nombresMap[mb_strtolower(trim((string) $row['nombre']))] = true;
+            }
+            $nuevos = [];
+            foreach ($this->alimentosIniciales() as $al) {
+                $k = mb_strtolower(trim((string) $al['nombre']));
+                if (!isset($nombresMap[$k])) {
+                    $nuevos[] = $al;
+                }
+            }
+            if (!empty($nuevos)) {
+                $db->table('alimentos_catalogo')->insertBatch($nuevos);
             }
         } catch (\Throwable $e) {
             log_message('error', 'Error asegurando alimentos_catalogo: ' . $e->getMessage());
@@ -132,6 +143,37 @@ class AlimentoLocalModel extends Model
             ['Ahuyama / Calabaza', 'Verduras', 100, 26, 1.0, 6.5, 0.1, 0.5],
             ['Espárragos', 'Verduras', 100, 20, 2.2, 3.9, 0.1, 2.1],
             ['Lechuga crespa', 'Verduras', 100, 15, 1.4, 2.9, 0.2, 1.3],
+            // Alimentos colombianos adicionales (valores reales por 100 g)
+            ['Trucha arcoíris (cocida)', 'Proteínas', 100, 168, 23.8, 0.0, 7.2, 0.0],
+            ['Mojarra roja (horneada)', 'Proteínas', 100, 134, 25.5, 0.0, 3.1, 0.0],
+            ['Róbalo fresco', 'Proteínas', 100, 124, 23.6, 0.0, 2.6, 0.0],
+            ['Carne desmechada magra', 'Proteínas', 100, 195, 29.0, 0.0, 8.0, 0.0],
+            ['Sobrebarriga magra cocida', 'Proteínas', 100, 210, 26.5, 0.0, 11.0, 0.0],
+            ['Hígado de res cocido', 'Proteínas', 100, 175, 26.5, 5.1, 4.7, 0.0],
+            ['Cuajada fresca', 'Lácteos', 100, 158, 13.5, 3.2, 10.2, 0.0],
+            ['Queso campesino', 'Lácteos', 100, 264, 17.5, 2.5, 20.5, 0.0],
+            ['Suero costeño bajo en grasa', 'Lácteos', 100, 115, 5.5, 4.2, 8.5, 0.0],
+            ['Arepa de choclo', 'Carbohidratos', 100, 205, 5.4, 36.8, 4.2, 3.1],
+            ['Envuelto de mazorca', 'Carbohidratos', 100, 185, 4.6, 35.0, 3.1, 2.8],
+            ['Plátano verde cocido', 'Carbohidratos', 100, 116, 0.8, 31.1, 0.2, 2.3],
+            ['Papa sabanera cocida', 'Carbohidratos', 100, 86, 1.9, 20.0, 0.1, 1.8],
+            ['Arracacha cocida', 'Carbohidratos', 100, 98, 1.0, 23.4, 0.2, 2.1],
+            ['Ñame cocido', 'Carbohidratos', 100, 116, 1.5, 27.5, 0.1, 3.9],
+            ['Mazorca tierna desgranada', 'Carbohidratos', 100, 86, 3.3, 19.0, 1.2, 2.0],
+            ['Chontaduro cocido', 'Grasas Saludables', 100, 196, 2.8, 29.0, 7.6, 3.8],
+            ['Frijol cargamanto cocido', 'Legumbres', 100, 132, 8.9, 23.7, 0.5, 6.8],
+            ['Fríjol guandú cocido', 'Legumbres', 100, 121, 6.8, 23.2, 0.4, 6.7],
+            ['Arveja verde cocida', 'Legumbres', 100, 84, 5.4, 15.6, 0.2, 5.5],
+            ['Lulo (naranjilla)', 'Frutas', 100, 25, 0.6, 5.9, 0.2, 1.1],
+            ['Maracuyá (pulpa)', 'Frutas', 100, 97, 2.2, 23.4, 0.7, 10.4],
+            ['Guayaba rosada', 'Frutas', 100, 68, 2.6, 14.3, 1.0, 5.4],
+            ['Guanábana', 'Frutas', 100, 66, 1.0, 16.8, 0.3, 3.3],
+            ['Mora de Castilla', 'Frutas', 100, 43, 1.4, 9.6, 0.5, 5.3],
+            ['Uchuva', 'Frutas', 100, 53, 1.9, 11.2, 0.7, 2.0],
+            ['Pitahaya amarilla', 'Frutas', 100, 54, 1.1, 13.0, 0.4, 3.0],
+            ['Feijoa', 'Frutas', 100, 55, 0.7, 13.0, 0.4, 6.4],
+            ['Agua de coco natural', 'Frutas', 100, 19, 0.7, 3.7, 0.2, 1.1],
+            ['Habichuela cocida', 'Verduras', 100, 35, 1.9, 7.9, 0.3, 3.2],
         ];
         $out = [];
         foreach ($rows as $r) {

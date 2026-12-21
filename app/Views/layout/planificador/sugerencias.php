@@ -2,8 +2,8 @@
     <div class="page-content fade-in-up">
         <div class="nutri-banner d-flex flex-wrap justify-content-between align-items-center">
             <div>
-                <h3 class="mb-1 font-weight-bold text-white"><i class="fas fa-utensils mr-2"></i>Recetario Saludable</h3>
-                <p class="mb-0" style="opacity:0.9;">Busca recetas por ingredientes disponibles, filtra por dieta o categoría y agrégalas a tu plan semanal en 1 clic</p>
+                <h3 class="mb-1 font-weight-bold text-white"><i class="fas fa-utensils mr-2"></i>Recetario Saludable Colombiano &amp; Fit</h3>
+                <p class="mb-0" style="opacity:0.9;">Explora <?= count($recetas); ?> recetas saludables con preparación completa paso a paso y agrégalas a tu plan semanal en 1 clic</p>
             </div>
             <a href="<?= base_url('planificar-comidas'); ?>" class="btn btn-light btn-sm font-weight-bold mt-2 mt-md-0">
                 <i class="fas fa-calendar-alt mr-1"></i> Ir a mi Planificador
@@ -12,14 +12,14 @@
 
         <div class="card nutri-card mb-4">
             <div class="card-body">
-                <form id="frmBuscarRecetas" class="row align-items-end">
+                <div class="row align-items-end">
                     <div class="col-md-5 form-group mb-md-0">
-                        <label class="font-weight-bold small">Ingrediente o nombre de receta</label>
-                        <input type="text" class="form-control" id="q_ingrediente" name="ingrediente" placeholder="Ej: pollo, avena, aguacate, salmón, lentejas...">
+                        <label class="font-weight-bold small">Buscar por ingrediente o nombre</label>
+                        <input type="text" class="form-control" id="q_ingrediente" placeholder="Ej: ajiaco, arepa, pollo, aguacate, trucha, lentejas..." oninput="filtrarYPaginarRecetas(1)">
                     </div>
                     <div class="col-md-3 form-group mb-md-0">
                         <label class="font-weight-bold small">Categoría</label>
-                        <select class="form-control" id="q_categoria" name="categoria">
+                        <select class="form-control" id="q_categoria" onchange="filtrarYPaginarRecetas(1)">
                             <option value="">Todas</option>
                             <option value="Desayuno">Desayuno</option>
                             <option value="Almuerzo">Almuerzo</option>
@@ -29,7 +29,7 @@
                     </div>
                     <div class="col-md-2 form-group mb-md-0">
                         <label class="font-weight-bold small">Tipo de dieta</label>
-                        <select class="form-control" id="q_dieta" name="dieta">
+                        <select class="form-control" id="q_dieta" onchange="filtrarYPaginarRecetas(1)">
                             <option value="">Todas</option>
                             <option value="omnívora">Omnívora</option>
                             <option value="vegetariana">Vegetariana</option>
@@ -38,65 +38,50 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <button type="submit" class="btn btn-success btn-block font-weight-bold"><i class="fas fa-search mr-1"></i> Buscar</button>
+                        <button type="button" class="btn btn-outline-secondary btn-block" onclick="limpiarFiltrosRecetario()">
+                            <i class="fas fa-times mr-1"></i> Limpiar
+                        </button>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
 
-        <div class="row" id="gridRecetas">
-            <?php foreach ($recetas as $r): ?>
-                <div class="col-lg-4 col-md-6 mb-4 receta-item">
-                    <div class="card nutri-card h-100 d-flex flex-column">
-                        <div class="card-header bg-white border-0 pb-0 d-flex justify-content-between align-items-center">
-                            <span class="badge badge-success px-2 py-1"><?= esc($r['categoria']); ?></span>
-                            <span class="badge badge-info text-capitalize px-2 py-1"><?= esc($r['tipo_dieta']); ?></span>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="font-weight-bold text-dark mb-2"><?= esc($r['titulo']); ?></h5>
-                            <div class="small text-muted mb-3">
-                                <i class="far fa-clock mr-1"></i><?= (int) $r['tiempo_min']; ?> min &bull;
-                                <span class="text-capitalize"><i class="fas fa-bullseye mr-1"></i><?= esc($r['objetivo']); ?></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-center rounded p-2 mb-3" style="background:#f0fdf4;border:1px solid #dcfce7;">
-                                <div><div class="font-weight-bold text-success"><?= (int) $r['calorias']; ?></div><small class="text-muted">kcal</small></div>
-                                <div><div class="font-weight-bold text-dark"><?= $r['proteinas']; ?>g</div><small class="text-muted">Prot</small></div>
-                                <div><div class="font-weight-bold text-dark"><?= $r['carbohidratos']; ?>g</div><small class="text-muted">Carb</small></div>
-                                <div><div class="font-weight-bold text-dark"><?= $r['grasas']; ?>g</div><small class="text-muted">Grasa</small></div>
-                            </div>
-                            <div class="mt-auto d-flex" style="gap:8px;">
-                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill" onclick='verDetalleReceta(<?= json_encode($r, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>
-                                    <i class="fas fa-eye mr-1"></i> Ver Receta
-                                </button>
-                                <button type="button" class="btn btn-success btn-sm flex-fill" onclick="agregarAlPlan('<?= esc($r['titulo'], 'js'); ?>', '<?= esc($r['categoria'], 'js'); ?>')">
-                                    <i class="fas fa-calendar-plus mr-1"></i> Al Plan
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+        <div class="d-flex justify-content-between align-items-center mb-3 small text-muted">
+            <span id="contadorRecetas">Mostrando recetas...</span>
+            <span id="paginaActualLbl"></span>
         </div>
+
+        <div class="row" id="gridRecetas"></div>
+
+        <nav aria-label="Paginación de recetas" class="d-flex justify-content-center mt-2 mb-4">
+            <ul class="pagination pagination-sm mb-0" id="paginacionRecetas"></ul>
+        </nav>
     </div>
 
-    <!-- Modal Detalle Receta -->
+    <!-- Modal Detalle Completo de Receta (con Imagen + Ingredientes + Preparación paso a paso) -->
     <div class="modal fade" id="modalDetalleReceta" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:14px;overflow:hidden;">
                 <div class="modal-header text-white" style="background:linear-gradient(135deg,#0f766e 0%,#10b981 100%);">
-                    <h5 class="modal-title font-weight-bold" id="dr_titulo">Detalle de Receta</h5>
+                    <div>
+                        <h5 class="modal-title font-weight-bold mb-0" id="dr_titulo">Detalle de Receta</h5>
+                        <small id="dr_sub" style="opacity:0.9;"></small>
+                    </div>
                     <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
                 </div>
                 <div class="modal-body">
+                    <div id="dr_img_wrap" class="mb-3 text-center" style="display:none;">
+                        <img id="dr_img" src="" alt="Imagen de la receta" style="max-height:260px;width:100%;object-fit:cover;border-radius:12px;border:1px solid #e2e8f0;">
+                    </div>
                     <div id="dr_macros" class="alert alert-success small mb-3"></div>
                     <div class="row">
                         <div class="col-md-5">
                             <h6 class="font-weight-bold text-success"><i class="fas fa-shopping-basket mr-1"></i>Ingredientes</h6>
-                            <div id="dr_ing" style="white-space:pre-line;" class="small bg-light p-3 rounded mb-3"></div>
+                            <div id="dr_ing" style="white-space:pre-line;line-height:1.65;" class="small bg-light p-3 rounded mb-3"></div>
                         </div>
                         <div class="col-md-7">
-                            <h6 class="font-weight-bold text-primary"><i class="fas fa-list-ol mr-1"></i>Preparación</h6>
-                            <div id="dr_prep" style="white-space:pre-line;" class="small bg-light p-3 rounded mb-3"></div>
+                            <h6 class="font-weight-bold text-primary"><i class="fas fa-list-ol mr-1"></i>Preparación paso a paso</h6>
+                            <div id="dr_prep" style="white-space:pre-line;line-height:1.7;" class="small bg-light p-3 rounded mb-3"></div>
                         </div>
                     </div>
                 </div>
@@ -115,25 +100,129 @@
 </div>
 
 <script>
-function verDetalleReceta(r) {
+const TODAS_RECETAS = <?= json_encode($recetas ?? [], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+const POR_PAGINA = 9;
+
+function normTxt(s) {
+    return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function renderCardReceta(r, idx) {
+    const imgHtml = r.imagen_url
+        ? `<img src="${r.imagen_url}" alt="${r.titulo}" style="width:100%;height:175px;object-fit:cover;">`
+        : `<div class="d-flex align-items-center justify-content-center" style="height:120px;background:linear-gradient(135deg,#ecfdf5 0%,#ccfbf1 100%);color:#0f766e;">
+               <div class="text-center"><i class="fas fa-utensils fa-2x mb-1"></i><div class="small font-weight-bold">${r.categoria}</div></div>
+           </div>`;
+    return `<div class="col-lg-4 col-md-6 mb-4">
+        <div class="card nutri-card h-100 d-flex flex-column" style="overflow:hidden;">
+            <div class="position-relative" style="cursor:pointer;" onclick="verDetalleRecetaPorId(${r.id})">
+                ${imgHtml}
+                <span class="badge badge-success position-absolute" style="top:10px;left:10px;padding:5px 10px;">${r.categoria}</span>
+                <span class="badge badge-info text-capitalize position-absolute" style="top:10px;right:10px;padding:5px 10px;">${r.tipo_dieta}</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="font-weight-bold text-dark mb-2" style="font-size:16px;">${r.titulo}</h5>
+                <div class="small text-muted mb-3">
+                    <i class="far fa-clock mr-1"></i>${r.tiempo_min} min &bull;
+                    <span class="text-capitalize"><i class="fas fa-bullseye mr-1"></i>${r.objetivo}</span>
+                </div>
+                <div class="d-flex justify-content-between text-center rounded p-2 mb-3" style="background:#f0fdf4;border:1px solid #dcfce7;">
+                    <div><div class="font-weight-bold text-success">${r.calorias}</div><small class="text-muted">kcal</small></div>
+                    <div><div class="font-weight-bold text-dark">${r.proteinas}g</div><small class="text-muted">Prot</small></div>
+                    <div><div class="font-weight-bold text-dark">${r.carbohidratos}g</div><small class="text-muted">Carb</small></div>
+                    <div><div class="font-weight-bold text-dark">${r.grasas}g</div><small class="text-muted">Grasa</small></div>
+                </div>
+                <div class="mt-auto d-flex" style="gap:8px;">
+                    <button type="button" class="btn btn-outline-primary btn-sm flex-fill" onclick="verDetalleRecetaPorId(${r.id})">
+                        <i class="fas fa-eye mr-1"></i> Ver Receta
+                    </button>
+                    <button type="button" class="btn btn-success btn-sm flex-fill" onclick="agregarAlPlanPorId(${r.id})">
+                        <i class="fas fa-calendar-plus mr-1"></i> Al Plan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function filtrarYPaginarRecetas(pagina = 1) {
+    const q = normTxt(document.getElementById('q_ingrediente').value.trim());
+    const cat = normTxt(document.getElementById('q_categoria').value);
+    const dieta = normTxt(document.getElementById('q_dieta').value);
+
+    const filtradas = TODAS_RECETAS.filter(r => {
+        const matchQ = !q || normTxt(r.titulo).includes(q) || normTxt(r.ingredientes).includes(q) || normTxt(r.preparacion).includes(q);
+        const matchCat = !cat || normTxt(r.categoria) === cat;
+        const matchDieta = !dieta || normTxt(r.tipo_dieta) === dieta;
+        return matchQ && matchCat && matchDieta;
+    });
+
+    const total = filtradas.length;
+    const totalPags = Math.max(1, Math.ceil(total / POR_PAGINA));
+    const pag = Math.min(Math.max(1, pagina), totalPags);
+    const inicio = (pag - 1) * POR_PAGINA;
+    const slice = filtradas.slice(inicio, inicio + POR_PAGINA);
+
+    const grid = document.getElementById('gridRecetas');
+    if (slice.length === 0) {
+        grid.innerHTML = '<div class="col-12"><div class="alert alert-warning">No encontramos recetas con esos filtros.</div></div>';
+    } else {
+        grid.innerHTML = slice.map((r, i) => renderCardReceta(r, i)).join('');
+    }
+
+    document.getElementById('contadorRecetas').textContent = `Mostrando ${slice.length} de ${total} recetas`;
+    document.getElementById('paginaActualLbl').textContent = `Página ${pag} de ${totalPags}`;
+
+    const pagUl = document.getElementById('paginacionRecetas');
+    let htmlPag = '';
+    if (totalPags > 1) {
+        htmlPag += `<li class="page-item ${pag <= 1 ? 'disabled' : ''}"><a class="page-link" href="javascript:;" onclick="filtrarYPaginarRecetas(${pag - 1})">&laquo;</a></li>`;
+        for (let p = 1; p <= totalPags; p++) {
+            htmlPag += `<li class="page-item ${p === pag ? 'active' : ''}"><a class="page-link" href="javascript:;" onclick="filtrarYPaginarRecetas(${p})">${p}</a></li>`;
+        }
+        htmlPag += `<li class="page-item ${pag >= totalPags ? 'disabled' : ''}"><a class="page-link" href="javascript:;" onclick="filtrarYPaginarRecetas(${pag + 1})">&raquo;</a></li>`;
+    }
+    pagUl.innerHTML = htmlPag;
+}
+
+function limpiarFiltrosRecetario() {
+    document.getElementById('q_ingrediente').value = '';
+    document.getElementById('q_categoria').value = '';
+    document.getElementById('q_dieta').value = '';
+    filtrarYPaginarRecetas(1);
+}
+
+function verDetalleRecetaPorId(id) {
+    const r = TODAS_RECETAS.find(x => Number(x.id) === Number(id));
+    if (!r) return;
     document.getElementById('dr_titulo').textContent = r.titulo;
-    document.getElementById('dr_macros').innerHTML = `<strong>${r.calorias} kcal</strong> &bull; Proteínas: ${r.proteinas}g &bull; Carbohidratos: ${r.carbohidratos}g &bull; Grasas: ${r.grasas}g &bull; Tiempo: ${r.tiempo_min} min &bull; Dieta: ${r.tipo_dieta}`;
+    document.getElementById('dr_sub').textContent = `${r.categoria} • Dieta ${r.tipo_dieta} • ${r.tiempo_min} min • Objetivo: ${r.objetivo}`;
+    const imgWrap = document.getElementById('dr_img_wrap');
+    if (r.imagen_url) {
+        document.getElementById('dr_img').src = r.imagen_url;
+        imgWrap.style.display = 'block';
+    } else {
+        imgWrap.style.display = 'none';
+    }
+    document.getElementById('dr_macros').innerHTML = `<strong>${r.calorias} kcal</strong> &bull; Proteínas: ${r.proteinas}g &bull; Carbohidratos: ${r.carbohidratos}g &bull; Grasas: ${r.grasas}g &bull; Alérgenos: ${r.alergenos || 'Ninguno'}`;
     document.getElementById('dr_ing').textContent = r.ingredientes || '';
     document.getElementById('dr_prep').textContent = r.preparacion || '';
     document.getElementById('dr_btn_plan').onclick = function() {
         $('#modalDetalleReceta').modal('hide');
-        agregarAlPlan(r.titulo, r.categoria);
+        agregarAlPlanPorId(r.id);
     };
     $('#modalDetalleReceta').modal('show');
 }
 
-function agregarAlPlan(titulo, categoria) {
+function agregarAlPlanPorId(id) {
+    const r = TODAS_RECETAS.find(x => Number(x.id) === Number(id));
+    if (!r) return;
     const mapComida = { 'Desayuno': 'desayuno', 'Almuerzo': 'almuerzo', 'Cena': 'cena', 'Snack': 'desayuno' };
-    const defaultComida = mapComida[categoria] || 'almuerzo';
+    const defaultComida = mapComida[r.categoria] || 'almuerzo';
     Swal.fire({
         title: 'Agregar al Planificador',
         html: `<div class="text-left">
-            <p class="small text-muted mb-2"><strong>${titulo}</strong></p>
+            <p class="small text-muted mb-2"><strong>${r.titulo}</strong></p>
             <label class="small font-weight-bold">Día de la semana</label>
             <select id="sw_dia" class="form-control mb-2">
                 <option>Lunes</option><option>Martes</option><option>Miércoles</option>
@@ -156,49 +245,14 @@ function agregarAlPlan(titulo, categoria) {
         const fd = new FormData();
         fd.append('dia', res.value.dia);
         fd.append('comida', res.value.comida);
-        fd.append('titulo', titulo);
+        fd.append('titulo', r.titulo);
         fetch('<?= base_url('planificador/agregar-receta'); ?>', { method: 'POST', body: fd })
-            .then(r => r.json())
+            .then(x => x.json())
             .then(d => Swal.fire(d.ok ? '¡Agregada!' : 'Error', d.message, d.ok ? 'success' : 'error'));
     });
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('frmBuscarRecetas').addEventListener('submit', function(e) {
-        e.preventDefault();
-        fetch('<?= base_url('recetas-buscar_recetas'); ?>', { method: 'POST', body: new FormData(this) })
-            .then(r => r.json())
-            .then(res => {
-                const grid = document.getElementById('gridRecetas');
-                if (!res.recetas || res.recetas.length === 0) {
-                    grid.innerHTML = '<div class="col-12"><div class="alert alert-warning">No encontramos recetas con esos filtros. Prueba con otro ingrediente.</div></div>';
-                    return;
-                }
-                grid.innerHTML = res.recetas.map(r => {
-                    const jsonR = JSON.stringify(r).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
-                    const escTit = (r.titulo || '').replace(/'/g, "\\'");
-                    const escCat = (r.categoria || '').replace(/'/g, "\\'");
-                    return `<div class="col-lg-4 col-md-6 mb-4"><div class="card nutri-card h-100 d-flex flex-column">
-                        <div class="card-header bg-white border-0 pb-0 d-flex justify-content-between">
-                            <span class="badge badge-success px-2 py-1">${r.categoria}</span>
-                            <span class="badge badge-info text-capitalize px-2 py-1">${r.tipo_dieta}</span>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="font-weight-bold text-dark mb-2">${r.titulo}</h5>
-                            <div class="small text-muted mb-3"><i class="far fa-clock mr-1"></i>${r.tiempo_min} min &bull; ${r.objetivo}</div>
-                            <div class="d-flex justify-content-between text-center rounded p-2 mb-3" style="background:#f0fdf4;border:1px solid #dcfce7;">
-                                <div><div class="font-weight-bold text-success">${r.calorias}</div><small class="text-muted">kcal</small></div>
-                                <div><div class="font-weight-bold text-dark">${r.proteinas}g</div><small class="text-muted">Prot</small></div>
-                                <div><div class="font-weight-bold text-dark">${r.carbohidratos}g</div><small class="text-muted">Carb</small></div>
-                                <div><div class="font-weight-bold text-dark">${r.grasas}g</div><small class="text-muted">Grasa</small></div>
-                            </div>
-                            <div class="mt-auto d-flex" style="gap:8px;">
-                                <button type="button" class="btn btn-outline-primary btn-sm flex-fill" onclick='verDetalleReceta(${jsonR})'><i class="fas fa-eye mr-1"></i> Ver Receta</button>
-                                <button type="button" class="btn btn-success btn-sm flex-fill" onclick="agregarAlPlan('${escTit}','${escCat}')"><i class="fas fa-calendar-plus mr-1"></i> Al Plan</button>
-                            </div>
-                        </div></div></div>`;
-                }).join('');
-            });
-    });
+    filtrarYPaginarRecetas(1);
 });
 </script>

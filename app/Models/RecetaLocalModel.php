@@ -67,9 +67,20 @@ class RecetaLocalModel extends Model
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
             ");
 
-            $count = (int) $db->table('recetas_catalogo')->countAllResults();
-            if ($count === 0) {
-                $db->table('recetas_catalogo')->insertBatch($this->recetasIniciales());
+            $existentes = $db->table('recetas_catalogo')->select('titulo')->get()->getResultArray();
+            $titulosMap = [];
+            foreach ($existentes as $row) {
+                $titulosMap[mb_strtolower(trim((string) $row['titulo']))] = true;
+            }
+            $nuevas = [];
+            foreach ($this->recetasIniciales() as $rec) {
+                $k = mb_strtolower(trim((string) $rec['titulo']));
+                if (!isset($titulosMap[$k])) {
+                    $nuevas[] = $rec;
+                }
+            }
+            if (!empty($nuevas)) {
+                $db->table('recetas_catalogo')->insertBatch($nuevas);
             }
         } catch (\Throwable $e) {
             log_message('error', 'Error asegurando recetas_catalogo: ' . $e->getMessage());
@@ -376,8 +387,168 @@ class RecetaLocalModel extends Model
                 'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'aumentar musculo',
                 'calorias' => 610, 'proteinas' => 45, 'carbohidratos' => 68, 'grasas' => 16, 'tiempo_min' => 25, 'porciones' => 1,
                 'ingredientes' => "160 g de pechuga de pollo asada\n1/2 taza de frijoles rojos cocidos\n1/2 taza de arroz blanco o integral\n1/4 de aguacate y pico de gallo fresco",
-                'preparacion' => "1. Arma el bowl con base de arroz y frijoles calientes.\n2. Coloca encima el pollo en tiras, pico de gallo y aguacate.",
+                'preparacion' => "1. Sazona la pechuga de pollo con ajo, comino, pimienta y una pizca de sal y ásala a la plancha 5 minutos por cada lado.\n2. Calienta los frijoles rojos previamente cocidos con un poco de hogao natural.\n3. Sirve en un bowl una base de arroz cocido y frijoles calientes.\n4. Corta el pollo en tiras y colócalo encima junto con pico de gallo (tomate, cebolla, cilantro y limón) y láminas de aguacate.",
                 'alergenos' => '', 'apto_condiciones' => 'hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Huevos Pericos Colombianos con Arepa de Maíz Asada',
+                'categoria' => 'Desayuno', 'tipo_dieta' => 'vegetariana', 'objetivo' => 'mantener salud',
+                'calorias' => 385, 'proteinas' => 19, 'carbohidratos' => 42, 'grasas' => 15, 'tiempo_min' => 12, 'porciones' => 1,
+                'ingredientes' => "2 huevos campesinos\n1 tomate chonto maduro picado finamente\n2 tallos de cebolla larga picada\n1 arepa mediana de maíz blanco sin mantequilla\n1 cucharadita de aceite de oliva\nSal marina al gusto",
+                'preparacion' => "1. Asa la arepa en parrilla o sartén antiadherente durante 4 minutos por cada lado hasta que dore.\n2. En una sartén con aceite de oliva, sofríe la cebolla larga y el tomate chonto a fuego medio durante 4 minutos hasta formar un hogao jugoso.\n3. Bate ligeramente los huevos con una pizca de sal, agrégalos al hogao y revuelve suavemente con espátula hasta que queden cremosos.\n4. Sirve inmediatamente acompañados de la arepa caliente.",
+                'alergenos' => 'huevo', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Calentado Paisa Saludable de Frijoles, Arroz Integral y Huevo',
+                'categoria' => 'Desayuno', 'tipo_dieta' => 'vegetariana', 'objetivo' => 'aumentar musculo',
+                'calorias' => 475, 'proteinas' => 23, 'carbohidratos' => 62, 'grasas' => 14, 'tiempo_min' => 15, 'porciones' => 1,
+                'ingredientes' => "1/2 taza de frijoles cargamanto cocidos\n1/2 taza de arroz integral cocido\n2 huevos (a la plancha o revueltos)\n2 cucharadas de hogao casero natural\n1/4 de aguacate Hass\nCilantro fresco picado",
+                'preparacion' => "1. Calienta el hogao en una sartén antiadherente a fuego medio.\n2. Incorpora los frijoles cocidos y el arroz integral, mezclando bien por 5 minutos para que absorban el sabor del hogao.\n3. En otra sartén, prepara los huevos a la plancha con mínima grasa.\n4. Sirve el calentado caliente, corona con los huevos, cilantro fresco picado y tajadas de aguacate.",
+                'alergenos' => 'huevo', 'apto_condiciones' => 'hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Caldo de Costilla Desgrasado con Papa y Cilantro',
+                'categoria' => 'Desayuno', 'tipo_dieta' => 'omnívora', 'objetivo' => 'mantener salud',
+                'calorias' => 340, 'proteinas' => 26, 'carbohidratos' => 34, 'grasas' => 10, 'tiempo_min' => 45, 'porciones' => 1,
+                'ingredientes' => "150 g de costilla de res magra (sin grasa visible)\n2 papas sabaneras peladas y partidas en mitades\n2 tallos de cebolla larga entera\n2 dientes de ajo machacados\n1 manojo de cilantro fresco picado\n700 ml de agua y sal baja en sodio",
+                'preparacion' => "1. Cocina la costilla magra en olla a presión con agua, ajo y cebolla larga durante 25 minutos.\n2. Retira del fuego, deja enfriar ligeramente y retira con cuchara cualquier capa de grasa superficial.\n3. Agrega las papas sabaneras y cocina a fuego medio 15 minutos hasta que estén blandas.\n4. Sirve bien caliente espolvoreando abundante cilantro fresco y cebolla picada.",
+                'alergenos' => '', 'apto_condiciones' => 'diabetes,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Changua Bogotana Ligera con Huevo Pochado y Calado Integral',
+                'categoria' => 'Desayuno', 'tipo_dieta' => 'vegetariana', 'objetivo' => 'bajar peso',
+                'calorias' => 310, 'proteinas' => 18, 'carbohidratos' => 32, 'grasas' => 11, 'tiempo_min' => 15, 'porciones' => 1,
+                'ingredientes' => "200 ml de leche descremada o deslactosada\n200 ml de agua\n2 huevos frescos\n2 tallos de cebolla larga picada\nCilantro fresco al gusto\n1 tostada o calado integral\nPizca de sal",
+                'preparacion' => "1. Lleva a hervor suave el agua junto con la cebolla larga y una pizca de sal durante 4 minutos.\n2. Agrega la leche descremada y mantén a fuego bajo sin dejar que se derrame.\n3. Casca los huevos suavemente dentro del caldo y cocina tapado 4 minutos hasta que las claras estén firmes y las yemas tiernas.\n4. Sirve con cilantro fresco picado y acompaña con el calado integral.",
+                'alergenos' => 'lactosa,huevo,gluten', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Arepa de Choclo Saludable con Queso Cuajada Fresca',
+                'categoria' => 'Desayuno', 'tipo_dieta' => 'vegetariana', 'objetivo' => 'mantener salud',
+                'calorias' => 355, 'proteinas' => 16, 'carbohidratos' => 48, 'grasas' => 11, 'tiempo_min' => 20, 'porciones' => 1,
+                'ingredientes' => "120 g de mazorca tierna desgranada\n1 huevo\n2 cucharadas de harina de avena\n70 g de cuajada fresca baja en sal\n1 pizca de sal marina",
+                'preparacion' => "1. Licúa los granos de mazorca con el huevo, la harina de avena y la pizca de sal hasta obtener una mezcla espesa.\n2. Vierte la mezcla en una sartén antiadherente caliente formando una arepa mediana.\n3. Cocina tapada a fuego bajo 5 minutos por cada lado hasta dorar.\n4. Sirve caliente con láminas de cuajada fresca encima.",
+                'alergenos' => 'lactosa,huevo', 'apto_condiciones' => 'hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Ajiaco Santafereño Saludable (Versión Ligera)',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'mantener salud',
+                'calorias' => 485, 'proteinas' => 38, 'carbohidratos' => 56, 'grasas' => 11, 'tiempo_min' => 40, 'porciones' => 1,
+                'ingredientes' => "160 g de pechuga de pollo sin piel\n1 papa criolla, 1 papa pastusa y 1/2 papa sabanera en rodajas\n1 trozo pequeño de mazorca tierna\n1 rama de guascas frescas\n1/4 de aguacate y 1 cucharadita de alcaparras\nCebolla larga y ajo",
+                'preparacion' => "1. Cocina la pechuga de pollo en 800 ml de agua con cebolla larga y ajo durante 20 minutos; retira y desmecha el pollo.\n2. En el mismo caldo añade la mazorca y las papas pastusa y sabanera; cocina 15 minutos.\n3. Agrega la papa criolla y las guascas, dejando hervir 12 minutos más hasta que el caldo espese naturalmente.\n4. Sirve con el pollo desmechado, alcaparras y aguacate (sin crema de leche pesada).",
+                'alergenos' => '', 'apto_condiciones' => 'hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Sancocho de Pollo Criollo Desgrasado con Yuca y Plátano',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'aumentar musculo',
+                'calorias' => 530, 'proteinas' => 40, 'carbohidratos' => 64, 'grasas' => 12, 'tiempo_min' => 45, 'porciones' => 1,
+                'ingredientes' => "180 g de pollo criollo o pechuga sin piel\n80 g de yuca pelada\n1/3 de plátano verde partido con la mano\n1 papa mediana y 1 trozo de mazorca\nCebolla larga, cilantro, ajo y comino\n1/4 de aguacate para acompañar",
+                'preparacion' => "1. Hierve el agua con cebolla larga, ajo, comino y el plátano verde durante 15 minutos.\n2. Incorpora el pollo sin piel y la mazorca y cocina 15 minutos adicionales.\n3. Agrega la yuca y la papa y deja cocinar 15 minutos más hasta que todos los tubérculos estén suaves.\n4. Sirve caliente con abundante cilantro fresco y aguacate al lado.",
+                'alergenos' => '', 'apto_condiciones' => 'hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Bandeja Paisa Fit (Alta en Proteína y Baja en Grasa)',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'aumentar musculo',
+                'calorias' => 640, 'proteinas' => 48, 'carbohidratos' => 66, 'grasas' => 20, 'tiempo_min' => 30, 'porciones' => 1,
+                'ingredientes' => "140 g de carne molida magra (95% magra) o lomo picado\n1/2 taza de frijoles cargamanto cocidos\n1/2 taza de arroz integral cocido\n1 huevo a la plancha\n1/4 de plátano maduro asado en airfryer\n1/4 de aguacate Hass y 1 arepa pequeña de maíz",
+                'preparacion' => "1. Cocina la carne magra en sartén con cebolla, tomate, ajo y comino hasta dorar.\n2. Asa el plátano maduro en horno o airfryer a 190°C por 12 minutos sin aceite.\n3. Calienta los frijoles, el arroz integral y asa la arepa pequeña.\n4. Emplata todos los componentes con el huevo a la plancha y el aguacate fresco.",
+                'alergenos' => 'huevo', 'apto_condiciones' => 'asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Mojarra Roja al Horno Estilo Caribe con Patacón Fit',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'bajar peso',
+                'calorias' => 465, 'proteinas' => 42, 'carbohidratos' => 44, 'grasas' => 13, 'tiempo_min' => 35, 'porciones' => 1,
+                'ingredientes' => "1 mojarra roja mediana limpia (220 g)\n1/2 plátano verde para patacón al horno\nJugo de 1 limón, 2 dientes de ajo, comino y pimienta\nEnsalada de tomate, cebolla morada, pepino y cilantro\n1 cucharadita de aceite de oliva",
+                'preparacion' => "1. Haz cortes diagonales en la mojarra y marínala con ajo, limón, comino y aceite de oliva por 15 minutos.\n2. Hornea o lleva a la airfryer a 200°C durante 20-25 minutos hasta que quede dorada y crujiente.\n3. Cocina el plátano verde al vapor 10 min, aplástalo formando un patacón y tuéstalo en horno 8 min.\n4. Sirve con ensalada fresca costeña y rodajas de limón.",
+                'alergenos' => 'pescado', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Trucha a la Plancha del Eje Cafetero con Papa Criolla Asada',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'mantener salud',
+                'calorias' => 495, 'proteinas' => 41, 'carbohidratos' => 38, 'grasas' => 19, 'tiempo_min' => 25, 'porciones' => 1,
+                'ingredientes' => "1 filete de trucha arcoíris (200 g)\n150 g de papa criolla lavada con cáscara\n1 cucharada de aceite de oliva, ajo y perejil\nEnsalada de lechuga, aguacate y tomate cherry\nJugo de limón",
+                'preparacion' => "1. Parte las papas criollas a la mitad, mézclalas con gotas de aceite de oliva y romero, y hornea 20 min a 200°C.\n2. Sazona la trucha con ajo, perejil y limón; cocínala a la plancha 4 minutos por lado empezando por la piel.\n3. Sirve la trucha dorada junto a las papas criollas y la ensalada fresca.",
+                'alergenos' => 'pescado', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Sudado de Pollo Criollo con Papa, Yuca y Ensalada',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'mantener salud',
+                'calorias' => 490, 'proteinas' => 39, 'carbohidratos' => 54, 'grasas' => 12, 'tiempo_min' => 35, 'porciones' => 1,
+                'ingredientes' => "180 g de contramuslo o pechuga de pollo sin piel\n1 papa pastusa y 60 g de yuca\n2 tomates maduros rallados, 1/2 cebolla y 1/2 pimentón\nAjo, achiote natural (color) y cilantro\nEnsalada verde de acompañamiento",
+                'preparacion' => "1. Prepara un guiso salteando cebolla, pimentón, ajo y tomate rallado con achiote natural durante 5 minutos.\n2. Añade el pollo sin piel y sella 3 minutos para que tome sabor.\n3. Incorpora la papa, la yuca y 1 taza de agua; tapa y cocina a fuego medio 25 minutos.\n4. Termina con cilantro picado y sirve con ensalada verde.",
+                'alergenos' => '', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Posta Cartagenera Ligera con Arroz Integral de Coco',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'aumentar musculo',
+                'calorias' => 565, 'proteinas' => 42, 'carbohidratos' => 58, 'grasas' => 17, 'tiempo_min' => 45, 'porciones' => 1,
+                'ingredientes' => "170 g de punta de anca magra o muchacho de res\n1/2 taza de arroz integral cocido en leche de coco light\n1 cucharadita de panela rallada, ajo, cebolla y pimienta\n1/2 taza de caldo de res bajo en sodio\nEnsalada de repollo y zanahoria",
+                'preparacion' => "1. Sella la carne en olla a presión con ajo, cebolla y pimienta hasta dorar por fuera.\n2. Añade el caldo, una pizca de panela y cocina 30 minutos hasta que quede tierna y con salsa oscura natural.\n3. Cocina el arroz integral usando mitad agua y mitad leche de coco light.\n4. Tajada la carne, baña con su salsa ligera y acompaña con arroz y ensalada.",
+                'alergenos' => '', 'apto_condiciones' => 'asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Cazuela de Frijoles Colombiana Saludable (Vegetariana)',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'vegana', 'objetivo' => 'mantener salud',
+                'calorias' => 470, 'proteinas' => 19, 'carbohidratos' => 72, 'grasas' => 12, 'tiempo_min' => 35, 'porciones' => 1,
+                'ingredientes' => "1 taza de frijoles cargamanto cocidos con su caldo\n60 g de plátano maduro en cubitos asado\n1/4 de aguacate en cubos\n2 cucharadas de hogao natural\n2 cucharadas de maíz tierno y cilantro fresco",
+                'preparacion' => "1. Cocina los frijoles previamente remojados con zanahoria rallada y hogao hasta lograr caldo espeso.\n2. Asa los cubitos de plátano maduro en horno o airfryer 10 minutos.\n3. Sirve los frijoles bien calientes en cazuela y corona con el plátano asado, maíz tierno, aguacate y cilantro.",
+                'alergenos' => '', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Arroz con Pollo Colombiano Saludable y Verduras',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'aumentar musculo',
+                'calorias' => 540, 'proteinas' => 40, 'carbohidratos' => 66, 'grasas' => 12, 'tiempo_min' => 35, 'porciones' => 1,
+                'ingredientes' => "150 g de pechuga de pollo cocida y desmechada\n80 g de arroz integral o parbolizado\nZanahoria en cubos, arveja verde, habichuela y pimentón rojo\nCebolla, ajo, cúrcuma o achiote natural\n1 cucharada de aceite de oliva",
+                'preparacion' => "1. Sofríe la cebolla, ajo y pimentón con aceite de oliva y cúrcuma.\n2. Agrega el arroz, las verduras y 2 tazas del caldo donde se cocinó el pollo.\n3. Cocina a fuego bajo tapado 20 minutos hasta que el grano abra.\n4. Mezcla suavemente el pollo desmechado, deja reposar 5 minutos y sirve.",
+                'alergenos' => '', 'apto_condiciones' => 'hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Sobrebarriga en Salsa Criolla Natural con Papa al Vapor',
+                'categoria' => 'Almuerzo', 'tipo_dieta' => 'omnívora', 'objetivo' => 'aumentar musculo',
+                'calorias' => 520, 'proteinas' => 44, 'carbohidratos' => 42, 'grasas' => 19, 'tiempo_min' => 50, 'porciones' => 1,
+                'ingredientes' => "170 g de sobrebarriga delgada magra\n2 papas medianas cocidas al vapor\n2 tomates maduros, cebolla larga, ajo y comino\nEnsalada de lechuga, pepino y aguacate",
+                'preparacion' => "1. Cocina la sobrebarriga en olla a presión con ajo, laurel y cebolla durante 35 minutos hasta ablandar.\n2. Prepara una salsa criolla licuando tomate, cebolla larga y un toque de caldo, y redúcela 8 minutos al fuego.\n3. Baña la carne con la salsa criolla y acompaña con papas al vapor y ensalada.",
+                'alergenos' => '', 'apto_condiciones' => 'diabetes,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Patacón al Horno con Carne Desmechada y Hogao',
+                'categoria' => 'Cena', 'tipo_dieta' => 'omnívora', 'objetivo' => 'mantener salud',
+                'calorias' => 430, 'proteinas' => 34, 'carbohidratos' => 46, 'grasas' => 12, 'tiempo_min' => 30, 'porciones' => 1,
+                'ingredientes' => "1/2 plátano verde\n130 g de carne de res magra desmechada\n3 cucharadas de hogao natural\n1/4 de aguacate en cubos\nCilantro fresco",
+                'preparacion' => "1. Hierve el plátano verde 12 minutos, aplástalo formando una base firme y llévalo al horno o airfryer 10 min a 200°C hasta dorar.\n2. Mezcla la carne desmechada con el hogao caliente por 5 minutos.\n3. Sirve la carne sobre el patacón crujiente y termina con aguacate y cilantro.",
+                'alergenos' => '', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Tostón de Plátano Verde con Atún, Aguacate y Limón',
+                'categoria' => 'Cena', 'tipo_dieta' => 'omnívora', 'objetivo' => 'bajar peso',
+                'calorias' => 365, 'proteinas' => 30, 'carbohidratos' => 38, 'grasas' => 10, 'tiempo_min' => 20, 'porciones' => 1,
+                'ingredientes' => "1/2 plátano verde para tostones al horno\n1 lata de atún en agua escurrido\n1/4 de aguacate picado\nCebolla morada, tomate, cilantro y jugo de limón",
+                'preparacion' => "1. Cocina el plátano verde al vapor, aplasta en 2 tostones y tuéstalos en horno/airfryer 10 minutos.\n2. Mezcla el atún con aguacate, cebolla morada, tomate, cilantro y limón.\n3. Corona los tostones con la ensalada de atún y sirve al instante.",
+                'alergenos' => 'pescado', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Sopa de Guandú Ligera con Vegetales',
+                'categoria' => 'Cena', 'tipo_dieta' => 'vegana', 'objetivo' => 'bajar peso',
+                'calorias' => 320, 'proteinas' => 15, 'carbohidratos' => 54, 'grasas' => 5, 'tiempo_min' => 40, 'porciones' => 1,
+                'ingredientes' => "1 taza de fríjol guandú cocido\n60 g de ñame en cubos\n60 g de ahuyama en cubos\nCebolla, ajo, ají dulce y cilantro\nCaldo vegetal bajo en sodio",
+                'preparacion' => "1. Cocina el guandú previamente remojado hasta que esté tierno.\n2. Añade el ñame, la ahuyama, ají dulce, cebolla y ajo, y cocina 20 minutos hasta que el caldo tome cuerpo.\n3. Sirve caliente con cilantro fresco picado.",
+                'alergenos' => '', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Salpicón de Frutas Colombianas Fit (Sin Azúcar Añadida)',
+                'categoria' => 'Snack', 'tipo_dieta' => 'vegana', 'objetivo' => 'bajar peso',
+                'calorias' => 165, 'proteinas' => 3, 'carbohidratos' => 38, 'grasas' => 1, 'tiempo_min' => 10, 'porciones' => 1,
+                'ingredientes' => "Papaya, piña, mango, sandía y banano picados en cubos pequeños (220 g total)\n100 ml de jugo natural de naranja o sandía\nHojas frescas de hierbabuena",
+                'preparacion' => "1. Pica todas las frutas frescas en cubos uniformes y colócalas en un vaso o bowl frío.\n2. Vierte el jugo natural recién exprimido (sin gaseosa ni azúcar refinada).\n3. Decora con hojas de hierbabuena y sirve bien frío.",
+                'alergenos' => '', 'apto_condiciones' => 'hipertension,asma', 'estado' => 1,
+            ],
+            [
+                'titulo' => 'Sorbete de Lulo o Maracuyá Proteico con Yogur Griego',
+                'categoria' => 'Snack', 'tipo_dieta' => 'vegetariana', 'objetivo' => 'mantener salud',
+                'calorias' => 190, 'proteinas' => 14, 'carbohidratos' => 24, 'grasas' => 4, 'tiempo_min' => 5, 'porciones' => 1,
+                'ingredientes' => "150 g de yogur griego natural sin azúcar\n2 lulos maduros (o pulpa de 1 maracuyá)\n100 ml de agua fría y hielo\nHojas de stevia natural o canela al gusto",
+                'preparacion' => "1. Licúa la pulpa de lulo (o maracuyá) con agua y cuela las semillas si lo prefieres.\n2. Agrega el yogur griego y hielo y licúa 20 segundos hasta lograr textura cremosa tipo sorbete.\n3. Sirve frío de inmediato.",
+                'alergenos' => 'lactosa', 'apto_condiciones' => 'diabetes,hipertension,asma', 'estado' => 1,
             ],
         ];
     }

@@ -1,173 +1,126 @@
+<?php
+$dias_semana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+$porDia = [];
+foreach (($planificacion ?? []) as $row) {
+    $d = $row['dia'] ?? '';
+    if ($d !== '') {
+        $porDia[$d] = $row;
+    }
+}
+?>
 <div class="content-wrapper">
-    <br>
-    <section class="content-header text-center">
-        <h2>Planificador de Comidas</h2>
-        <div class="mt-2">
-            <a href="<?= base_url('planificador/exportar-pdf'); ?>" target="_blank" class="btn btn-danger btn-sm font-weight-bold">
-                <i class="fas fa-file-pdf mr-1"></i> Exportar / Imprimir Plan en PDF
-            </a>
-            <a href="<?= base_url('recetas-basadas-a-la-planificacion'); ?>" class="btn btn-success btn-sm font-weight-bold ml-1">
-                <i class="fas fa-utensils mr-1"></i> Buscar Recetas
-            </a>
+    <div class="page-content fade-in-up">
+        <div class="nutri-banner d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h3 class="mb-1 font-weight-bold text-white"><i class="fas fa-calendar-alt mr-2"></i>Planificador Semanal de Comidas</h3>
+                <p class="mb-0" style="opacity:0.9;">Organiza tu desayuno, almuerzo y cena de lunes a domingo, marca tus días cumplidos y exporta tu menú a PDF</p>
+            </div>
+            <div class="mt-2 mt-md-0 d-flex flex-wrap" style="gap:8px;">
+                <a href="<?= base_url('recetas-basadas-a-la-planificacion'); ?>" class="btn btn-light btn-sm font-weight-bold">
+                    <i class="fas fa-utensils mr-1"></i> Elegir del Recetario
+                </a>
+                <a href="<?= base_url('planificador/exportar-pdf'); ?>" target="_blank" class="btn btn-danger btn-sm font-weight-bold">
+                    <i class="fas fa-file-pdf mr-1"></i> Exportar PDF
+                </a>
+            </div>
         </div>
-    </section>
-    <br>
-    <style>
-    .contenedor {
-        width: 100%;
-        max-width: 800px;
-        /* Ajusta el ancho máximo del contenedor según tus necesidades */
-        margin: 0 auto;
-        padding: 20px;
-        border: 1px solid #ccc;
-        background-color: #253544;
-        color: white;
-        text-align: justify;
-        border-radius: 25px;
 
-    }
+        <?php if (session()->getFlashdata('success')): ?>
+            <div class="alert alert-success py-2 small"><?= esc(session()->getFlashdata('success')); ?></div>
+        <?php endif; ?>
+        <?php if (session()->getFlashdata('errors')): ?>
+            <div class="alert alert-danger py-2 small"><?= esc(session()->getFlashdata('errors')); ?></div>
+        <?php endif; ?>
 
-    p {
-        text-align: justify;
-    }
-    </style>
-    <hr>
-
-    <div class="contenedor">
-        <p>El Planificador de Comidas es una herramienta diseñada para ayudarte a organizar
-            y planificar tus comidas diarias de manera eficiente...</p>
-    </div>
-    <br>
-    <section class="content">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="box box-primary">
-                    <?php if (session()->getFlashdata('success')): ?>
-                    <div class="alert alert-success">
-                        <?= session()->getFlashdata('success') ?>
-                    </div>
-                    <?php endif; ?>
-                    <?php if (session()->getFlashdata('errors')): ?>
-                    <div class="alert alert-danger">
-                        <?= session()->getFlashdata('errors') ?>
-                    </div>
-                    <?php endif; ?>
-
-                    <form method="post" action="<?= base_url('planificador/guardar_planificacion') ?>">
-                        <table class="table table-bordered">
-                            <thead>
+        <div class="card nutri-card mb-4">
+            <div class="card-header bg-white font-weight-bold"><i class="fas fa-edit mr-2 text-success"></i>Editar Menú de la Semana</div>
+            <div class="card-body">
+                <form method="post" action="<?= base_url('planificador/guardar_planificacion'); ?>">
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-3">
+                            <thead class="thead-dark">
                                 <tr>
-                                    <th>Día</th>
-                                    <th>Desayuno</th>
-                                    <th>Almuerzo</th>
-                                    <th>Cena</th>
+                                    <th style="width:12%;">Día</th>
+                                    <th style="width:29%;">Desayuno</th>
+                                    <th style="width:29%;">Almuerzo</th>
+                                    <th style="width:30%;">Cena</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php
-                                $dias_semana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-                                foreach ($dias_semana as $dia) :
-                                    $desayuno = $planificacion[$dia]['desayuno'] ?? '';
-                                    $almuerzo = $planificacion[$dia]['almuerzo'] ?? '';
-                                    $cena = $planificacion[$dia]['cena'] ?? '';
+                                <?php foreach ($dias_semana as $dia):
+                                    $actual = $porDia[$dia] ?? [];
                                 ?>
-                                <tr>
-                                    <td><?= $dia ?></td>
-                                    <td><input type="text" class="form-control"
-                                            name="planificacion[<?= $dia ?>][desayuno]" value="<?= $desayuno ?>"></td>
-                                    <td><input type="text" class="form-control"
-                                            name="planificacion[<?= $dia ?>][almuerzo]" value="<?= $almuerzo ?>"></td>
-                                    <td><input type="text" class="form-control" name="planificacion[<?= $dia ?>][cena]"
-                                            value="<?= $cena ?>"></td>
-                                </tr>
+                                    <tr>
+                                        <td class="font-weight-bold text-dark"><?= esc($dia); ?></td>
+                                        <td><input type="text" class="form-control form-control-sm" name="planificacion[<?= esc($dia); ?>][desayuno]" value="<?= esc($actual['desayuno'] ?? ''); ?>" placeholder="Ej: Huevos pericos con arepa"></td>
+                                        <td><input type="text" class="form-control form-control-sm" name="planificacion[<?= esc($dia); ?>][almuerzo]" value="<?= esc($actual['almuerzo'] ?? ''); ?>" placeholder="Ej: Pechuga con quinua y brócoli"></td>
+                                        <td><input type="text" class="form-control form-control-sm" name="planificacion[<?= esc($dia); ?>][cena]" value="<?= esc($actual['cena'] ?? ''); ?>" placeholder="Ej: Crema de ahuyama con pollo"></td>
+                                    </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
-                        <button type="submit" class="btn btn-primary">Guardar Planificación</button>
-                    </form>
-                </div>
+                    </div>
+                    <div class="text-right">
+                        <button type="submit" class="btn btn-success font-weight-bold px-4" style="background:#0f766e;border-color:#0f766e;">
+                            <i class="fas fa-save mr-1"></i> Guardar Planificación Semanal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
-                <br>
-                <h3>Planificación de Comidas</h3>
-                <div class="row">
-                    <?php foreach ($planificacion as $dia => $comidas): ?>
-                    <?php if (!empty($comidas['desayuno']) || !empty($comidas['almuerzo']) || !empty($comidas['cena'])): ?>
-                    <div class="col-md-4 mb-3">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title"><?= $comidas['dia'] ?></h5>
-                                <p class="card-text">
-                                    <strong>Desayuno:</strong><?= htmlspecialchars($comidas['desayuno'] ?? '') ?><br>
-                                    <strong>Almuerzo:</strong> <?= htmlspecialchars($comidas['almuerzo'] ?? '') ?><br>
-                                    <strong>Cena:</strong> <?= htmlspecialchars($comidas['cena'] ?? '') ?><br>
-                                    <strong>Fecha de
-                                        Creación:</strong><?= htmlspecialchars($comidas['creado_en'] ?? '') ?>
-                                </p>
-                                <button class="btn btn-primary" data-toggle="modal"
-                                    data-target="#modal<?= $comidas['dia'] ?>">
-                                    <i class="fas fa-info-circle"></i>
-                                </button>
-                                <a href="<?= base_url('planificador/eliminar/' . $comidas['user_id'] . '/' . $comidas['dia'] . '/' . $comidas['id']) ?>"
-                                    class="btn btn-danger"
-                                    onclick="return confirm('¿Estás seguro de que deseas eliminar esta planificación?')">
+        <h5 class="font-weight-bold text-dark mb-3"><i class="fas fa-check-double mr-2 text-success"></i>Resumen y Seguimiento de Cumplimiento</h5>
+        <div class="row">
+            <?php $hayPlanes = false; ?>
+            <?php foreach ($dias_semana as $dia):
+                if (empty($porDia[$dia])) continue;
+                $comidas = $porDia[$dia];
+                if (empty($comidas['desayuno']) && empty($comidas['almuerzo']) && empty($comidas['cena'])) continue;
+                $hayPlanes = true;
+                $cumplido = !empty($comidas['realizado']);
+            ?>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card nutri-card h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <strong class="text-dark"><?= esc($comidas['dia']); ?></strong>
+                            <span class="badge <?= $cumplido ? 'badge-success' : 'badge-warning'; ?> px-2 py-1">
+                                <?= $cumplido ? 'Cumplido' : 'Pendiente'; ?>
+                            </span>
+                        </div>
+                        <div class="card-body small">
+                            <div class="mb-2"><strong class="text-success">Desayuno:</strong> <?= esc($comidas['desayuno'] ?: '—'); ?></div>
+                            <div class="mb-2"><strong class="text-primary">Almuerzo:</strong> <?= esc($comidas['almuerzo'] ?: '—'); ?></div>
+                            <div class="mb-3"><strong class="text-info">Cena:</strong> <?= esc($comidas['cena'] ?: '—'); ?></div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <form method="post" action="<?= base_url('planificador/marcar_realizado/' . (int) $comidas['id']); ?>" class="m-0">
+                                    <input type="hidden" name="dia" value="<?= esc($comidas['dia']); ?>">
+                                    <input type="hidden" name="realizado" value="<?= $cumplido ? '0' : '1'; ?>">
+                                    <button type="submit" class="btn btn-sm <?= $cumplido ? 'btn-outline-secondary' : 'btn-outline-success'; ?>">
+                                        <i class="fas <?= $cumplido ? 'fa-undo' : 'fa-check'; ?> mr-1"></i>
+                                        <?= $cumplido ? 'Marcar pendiente' : 'Marcar cumplido'; ?>
+                                    </button>
+                                </form>
+                                <a href="<?= base_url('planificador/eliminar/' . (int) $comidas['user_id'] . '/' . urlencode($comidas['dia']) . '/' . (int) $comidas['id']); ?>"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('¿Eliminar el plan de <?= esc($comidas['dia']); ?>?');" title="Eliminar día">
                                     <i class="fas fa-trash-alt"></i>
                                 </a>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Modal -->
-                    <div class="modal fade" id="modal<?= $comidas['dia'] ?>" tabindex="-1" role="dialog">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <div class="modal-header" style="background-color: dodgerblue; color:aliceblue;">
-                                    <h5 class="modal-title">Detalles de la Planificación</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <p><strong>Día:</strong> <?= $comidas['id'] ?></p>
-                                    <p><strong>Desayuno:</strong> <?= htmlspecialchars($comidas['desayuno'] ?? '') ?>
-                                    </p>
-                                    <p><strong>Almuerzo:</strong> <?= htmlspecialchars($comidas['almuerzo'] ?? '') ?>
-                                    </p>
-                                    <p><strong>Cena:</strong> <?= htmlspecialchars($comidas['cena'] ?? '') ?></p>
-                                    <p><strong>Fecha de Creación:</strong>
-                                        <?= htmlspecialchars($comidas['creado_en'] ?? '') ?></p>
-                                    <p><strong>¿Realizado?:</strong> <?= !empty($comidas['realizado']) ? 'Sí' : 'No' ?>
-                                    </p>
-                                    <!-- Guardar si cumplio con la planificacion -->
-                                    <form method="post"
-                                        action="<?= base_url('planificador/marcar_realizado/' . $comidas['id']) ?>">
-                                        <input type="hidden" name="dia" value="<?= $comidas['dia']?>">
-                                        <div class="form-group">
-                                            <label for="realizado">¿Realizado?</label>
-                                            <select name="realizado" class="form-control">
-                                                <option value="0" <?= empty($comidas['realizado']) ? 'selected' : '' ?>>
-                                                    No</option>
-                                                <option value=" 1"
-                                                    <?= !empty($comidas['realizado']) ? 'selected' : '' ?>>Sí
-                                                </option>
-                                            </select>
-                                        </div>
-                                        <button type="submit" class="btn btn-success">Guardar</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <?php ; ?>
-                    <?php endif; ?>
-                    <?php endforeach; ?>
                 </div>
-            </div>
+            <?php endforeach; ?>
+            <?php if (!$hayPlanes): ?>
+                <div class="col-12">
+                    <div class="alert alert-info small">Aún no tienes comidas planificadas. Escribe tus comidas en la tabla superior o agrégalas en 1 clic desde el <strong>Recetario Saludable</strong>.</div>
+                </div>
+            <?php endif; ?>
         </div>
-    </section>
-</div>
+    </div>
 
-<script>
-$(document).ready(function() {
-    // Puedes inicializar cualquier funcionalidad adicional aquí
-});
-</script>
+    <footer class="nutri-footer d-flex justify-content-between flex-wrap">
+        <span>Copyright &copy; <?= date('Y'); ?> <?= esc(\App\Models\AppConfigModel::obtenerMarca()['nombre']); ?> — Todos los derechos reservados</span>
+        <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" class="font-weight-bold" style="color:#0f766e;">Developer Jojama — Visite mi página web</a>
+    </footer>
+</div>

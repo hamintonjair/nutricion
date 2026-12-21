@@ -10,6 +10,34 @@
             </a>
         </div>
 
+        <div class="card nutri-card mb-3">
+            <div class="card-body py-3">
+                <div class="row align-items-end">
+                    <div class="col-md-4 form-group mb-md-0">
+                        <label class="small font-weight-bold">Filtrar por Rol</label>
+                        <select id="filUsrRol" class="form-control form-control-sm">
+                            <option value="">Todos los roles</option>
+                            <option value="ADMIN">Administrador</option>
+                            <option value="USUARIO">Usuario</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 form-group mb-md-0">
+                        <label class="small font-weight-bold">Filtrar por Estado</label>
+                        <select id="filUsrEst" class="form-control form-control-sm">
+                            <option value="">Todos</option>
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 text-md-right">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltrosUsuarios()">
+                            <i class="fas fa-times mr-1"></i> Quitar filtros
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card nutri-card">
             <div class="card-body">
                 <div class="table-responsive">
@@ -107,4 +135,23 @@ function resetPassUsuario(id, email) {
             .then(res => Swal.fire(res.ok ? 'Listo' : 'Error', res.message, res.ok ? 'success' : 'error'));
     });
 }
+let dtUsuarios = null;
+function limpiarFiltrosUsuarios() {
+    document.getElementById('filUsrRol').value = '';
+    document.getElementById('filUsrEst').value = '';
+    if (dtUsuarios) dtUsuarios.search('').columns().search('').draw();
+}
+document.addEventListener('DOMContentLoaded', function() {
+    dtUsuarios = $('#tblAdminUsuarios').DataTable({
+        pageLength: 10,
+        order: [[0, 'desc']],
+        language: { url: 'https://cdn.datatables.net/plug-ins/1.12.1/i18n/es-ES.json' }
+    });
+    document.getElementById('filUsrRol').addEventListener('change', function() {
+        dtUsuarios.column(3).search(this.value).draw();
+    });
+    document.getElementById('filUsrEst').addEventListener('change', function() {
+        dtUsuarios.column(4).search(this.value).draw();
+    });
+});
 </script>

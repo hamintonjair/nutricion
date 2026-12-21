@@ -10,10 +10,36 @@
             </button>
         </div>
 
+        <div class="card nutri-card mb-3">
+            <div class="card-body py-3">
+                <div class="row align-items-end">
+                    <div class="col-md-5 form-group mb-md-0">
+                        <label class="small font-weight-bold">Filtrar por Categoría</label>
+                        <select id="filAlCat" class="form-control form-control-sm">
+                            <option value="">Todas las categorías</option>
+                            <option>Proteínas</option>
+                            <option>Carbohidratos</option>
+                            <option>Grasas Saludables</option>
+                            <option>Legumbres</option>
+                            <option>Lácteos</option>
+                            <option>Frutas</option>
+                            <option>Verduras</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7 text-md-right">
+                        <span class="badge badge-success px-3 py-2 mr-2"><?= count($alimentos); ?> alimentos registrados</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltrosAlimentos()">
+                            <i class="fas fa-times mr-1"></i> Quitar filtro
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card nutri-card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-striped table-bordered align-middle">
+                    <table class="table table-striped table-bordered align-middle" id="tblAdminAlimentos" style="width:100%;">
                         <thead class="thead-dark">
                             <tr>
                                 <th>Alimento</th>
@@ -130,7 +156,19 @@ function eliminarAlimento(id) {
                 .then(r => r.json()).then(() => location.reload());
         });
 }
+let dtAlimentos = null;
+function limpiarFiltrosAlimentos() {
+    document.getElementById('filAlCat').value = '';
+    if (dtAlimentos) dtAlimentos.search('').columns().search('').draw();
+}
 document.addEventListener('DOMContentLoaded', function() {
+    dtAlimentos = $('#tblAdminAlimentos').DataTable({
+        pageLength: 15,
+        language: { url: 'https://cdn.datatables.net/plug-ins/1.12.1/i18n/es-ES.json' }
+    });
+    document.getElementById('filAlCat').addEventListener('change', function() {
+        dtAlimentos.column(1).search(this.value).draw();
+    });
     document.getElementById('frmAlimento').addEventListener('submit', function(e) {
         e.preventDefault();
         fetch('<?= base_url('admin/alimentos/guardar'); ?>', { method: 'POST', body: new FormData(this) })

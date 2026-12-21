@@ -35,24 +35,40 @@ class PlanificarController extends Controller
 
     public function guardarPlanificacion()
     {
-        $userId = session()->get('id');
-        $planificacion = $this->request->getPost('planificacion');
+        $userId = (int) session()->get('id');
+        $planificacion = $this->request->getPost('planificacion') ?? [];
+        $db = \Config\Database::connect();
 
-        // Recorrer la planificación por día y comida (desayuno, almuerzo, cena)
         foreach ($planificacion as $dia => $comidas) {
+            $des = trim((string) ($comidas['desayuno'] ?? ''));
+            $alm = trim((string) ($comidas['almuerzo'] ?? ''));
+            $cen = trim((string) ($comidas['cena'] ?? ''));
+            if ($des === '' && $alm === '' && $cen === '') {
+                continue;
+            }
+            $existente = $db->table('planificador')
+                ->where('user_id', $userId)
+                ->where('dia', $dia)
+                ->orderBy('id', 'DESC')
+                ->get()
+                ->getRowArray();
+
             $data = [
-                'user_id' => $userId,
-                'dia' => $dia,
-                'desayuno' => $comidas['desayuno'],
-                'almuerzo' => $comidas['almuerzo'],
-                'cena' => $comidas['cena'],
-                'realizado' => $comidas['realizado'] ?? 0 // Esto es para almacenar si se cumplió o no
+                'user_id'   => $userId,
+                'dia'       => $dia,
+                'desayuno'  => $des,
+                'almuerzo'  => $alm,
+                'cena'      => $cen,
+                'realizado' => isset($comidas['realizado']) ? (int) $comidas['realizado'] : ($existente['realizado'] ?? 0),
             ];
-            // Guardar los datos de la planificación
-            $this->planificar->save($data);
+            if ($existente) {
+                $db->table('planificador')->where('id', $existente['id'])->update($data);
+            } else {
+                $db->table('planificador')->insert($data);
+            }
         }
 
-        session()->setFlashdata('success', 'Comida guardada exitosamente.');
+        session()->setFlashdata('success', 'Planificación semanal guardada correctamente.');
         return redirect()->to(base_url('/planificar-comidas'));
     }
     public function eliminar($user_id, $dia, $id)

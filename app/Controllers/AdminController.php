@@ -245,6 +245,7 @@ class AdminController extends BaseController
             'estado'           => 1,
         ];
 
+        $eliminarImagen = $this->request->getPost('eliminar_imagen') === '1';
         $img = $this->request->getFile('imagen');
         if ($img && $img->isValid() && !$img->hasMoved() && $img->getSize() <= 3 * 1024 * 1024) {
             $mime = $img->getMimeType() ?: 'image/jpeg';
@@ -252,6 +253,8 @@ class AdminController extends BaseController
             if ($bytes !== false) {
                 $data['imagen_url'] = 'data:' . $mime . ';base64,' . base64_encode($bytes);
             }
+        } elseif ($eliminarImagen && $id > 0) {
+            $data['imagen_url'] = null;
         }
 
         if ($id > 0) {
