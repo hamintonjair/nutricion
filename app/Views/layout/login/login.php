@@ -68,9 +68,12 @@
             border-color: #0f766e;
         }
         .login-footer {
+            margin-top: auto;
+            width: 100%;
             text-align: center;
-            padding: 14px 16px;
-            color: rgba(255, 255, 255, 0.85);
+            padding: 16px;
+            background: rgba(6, 78, 59, 0.35);
+            color: rgba(255, 255, 255, 0.92);
             font-size: 13px;
         }
         .login-footer a { color: #ffffff; font-weight: 700; text-decoration: underline; }

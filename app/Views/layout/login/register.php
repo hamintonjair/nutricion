@@ -1,158 +1,142 @@
+<?php $marcaApp = \App\Models\AppConfigModel::obtenerMarca(); ?>
 <!DOCTYPE html>
-<html>
-
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width initial-scale=1.0">
-    <title>Planificación Nutricional &amp; Herramienta | Registro</title>
-    <!-- GLOBAL MAINLY STYLES-->
-    <link href="<?php base_url(); ?>assets/vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="<?php base_url(); ?>assets/vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
-    <link href="<?php base_url(); ?>assets/vendors/themify-icons/css/themify-icons.css" rel="stylesheet" />
-    <!-- THEME STYLES-->
-    <link href="<?php base_url(); ?>assets/css/main.css" rel="stylesheet" />
-    <!-- PAGE LEVEL STYLES-->
-    <link href="<?php base_url(); ?>assets/css/pages/auth-light.css" rel="stylesheet" />
-</head>
-<style>
-        /* Estilo para el fondo de la página de login */
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= esc($marcaApp['nombre']); ?> | Crear Cuenta</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
         body {
-            background-image: url('<?php echo base_url(); ?>assets/img/fondo.jpeg'); /* Asegúrate de que la ruta y extensión sean correctas */
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            height: 100vh;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #10b981 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
-
-        .content {
-            background: rgba(255, 255, 255, 0.8); /* Fondo blanco con opacidad para el formulario */
-            padding: 20px;
-            border-radius: 10px;
-            max-width: 400px;
-            margin: auto;
-            position: relative;
-            top: 50%;
-            transform: translateY(-50%);
+        .reg-main {
+            flex: 1 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 16px;
         }
-
-        .brand {
+        .reg-shell {
+            width: 100%;
+            max-width: 920px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .reg-brand-col {
+            flex: 1 1 40%;
+            background: linear-gradient(155deg, #0f766e 0%, #065f46 100%);
+            color: #ffffff;
+            padding: 42px 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .reg-form-col {
+            flex: 1 1 60%;
+            padding: 36px 38px;
+            background: #ffffff;
+        }
+        .login-footer {
+            margin-top: auto;
+            width: 100%;
             text-align: center;
-            margin-bottom: 20px;
+            padding: 16px;
+            background: rgba(6, 78, 59, 0.35);
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 13px;
         }
+        .login-footer a { color: #ffffff; font-weight: 700; text-decoration: underline; }
     </style>
-<body class="bg-silver-300">
-    <div class="content">
-        <br><br>
-        <div class="brand">
-            <h2>Planificación Nutricional</h2>
+</head>
+<body>
+    <main class="reg-main">
+        <div class="reg-shell">
+            <div class="reg-brand-col">
+                <div class="mb-4">
+                    <?php if (!empty($marcaApp['logo'])): ?>
+                        <img src="<?= esc($marcaApp['logo']); ?>" alt="Logo" style="max-height:60px;max-width:200px;background:#fff;padding:8px 14px;border-radius:12px;">
+                    <?php else: ?>
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width:54px;height:54px;background:rgba(255,255,255,0.18);">
+                            <i class="fas fa-leaf fa-2x text-white"></i>
+                        </div>
+                        <h3 class="font-weight-bold mb-0"><?= esc($marcaApp['nombre']); ?></h3>
+                    <?php endif; ?>
+                </div>
+                <h4 class="font-weight-bold mb-3">Comienza tu Plan Saludable</h4>
+                <p class="small mb-0" style="opacity:0.9;line-height:1.6;">
+                    Crea tu cuenta gratuita para calcular tu IMC y macronutrientes, explorar más de 50 recetas colombianas saludables y llevar el seguimiento gráfico de tu progreso.
+                </p>
+            </div>
+
+            <div class="reg-form-col">
+                <h3 class="font-weight-bold text-dark mb-1">Crear Cuenta</h3>
+                <p class="text-muted small mb-3">Completa tus datos básicos para empezar</p>
+
+                <?php if (session()->getFlashdata('success')): ?>
+                    <div class="alert alert-success py-2 small"><?= esc(session()->getFlashdata('success')); ?></div>
+                <?php endif; ?>
+                <?php if (session()->getFlashdata('errors')): ?>
+                    <div class="alert alert-danger py-2 small">
+                        <ul class="mb-0 pl-3">
+                            <?php foreach ((array) session()->getFlashdata('errors') as $err): ?>
+                                <li><?= esc($err); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <form action="<?= base_url('registro/guardarRegistro'); ?>" method="post">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="small font-weight-bold text-muted">Nombre *</label>
+                            <input class="form-control" type="text" name="name" placeholder="Tu nombre" value="<?= old('name'); ?>" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="small font-weight-bold text-muted">Apellidos *</label>
+                            <input class="form-control" type="text" name="apellidos" placeholder="Tus apellidos" value="<?= old('apellidos'); ?>" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="small font-weight-bold text-muted">Correo electrónico *</label>
+                        <input class="form-control" type="email" name="email" placeholder="tu@correo.com" value="<?= old('email'); ?>" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="small font-weight-bold text-muted">Contraseña (mín. 6) *</label>
+                            <input class="form-control" type="password" name="password" placeholder="••••••••" minlength="6" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="small font-weight-bold text-muted">Confirmar contraseña *</label>
+                            <input class="form-control" type="password" name="password_confirmation" placeholder="••••••••" minlength="6" required>
+                        </div>
+                    </div>
+                    <button class="btn btn-success btn-block py-2 font-weight-bold" type="submit" style="background:#0f766e;border-color:#0f766e;">
+                        <i class="fas fa-user-plus mr-1"></i> Registrarme
+                    </button>
+                    <div class="text-center mt-3 small">
+                        ¿Ya tienes cuenta?
+                        <a href="<?= base_url('login'); ?>" class="font-weight-bold" style="color:#0f766e;">Inicia sesión aquí</a>
+                    </div>
+                </form>
+            </div>
         </div>
-        <form id="register-form" action="<?php echo base_url('/registro/guardarRegistro'); ?>" method="post">
-            <h2 class="login-title">Crear cuenta</h2>
+    </main>
 
-            <!-- Mostrar mensaje de éxito si está definido -->
-           <!-- Mostrar mensaje de éxito si está definido -->
-           <?php if (session()->getFlashdata('success')): ?>
-                <div class="alert alert-success">
-                    <?= session()->getFlashdata('success') ?>
-                </div>
-            <?php endif; ?>
-
-            <!-- Mostrar errores si existen -->
-            <?php if (session()->getFlashdata('errors')): ?>
-                <div class="alert alert-danger">
-                    <ul>
-                        <?php foreach (session()->getFlashdata('errors') as $error): ?>
-                            <li><?= esc($error) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-            <?php endif; ?>
-
-            <div class="row">
-                <div class="col-6">
-                    <div class="form-group">
-                        <input class="form-control" type="text" name="name" placeholder="Ingresa tu nombre" value="<?= old('name') ?>">
-                        <?= (isset($validation) && $validation->hasError('name')) ? '<span class="text-danger">' . $validation->getError('name') . '</span>' : '' ?>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="form-group">
-                        <input class="form-control" type="text" name="apellidos" placeholder="Ingresa tus apellidos" value="<?= old('apellidos') ?>">
-                        <?= (isset($validation) && $validation->hasError('apellidos')) ? '<span class="text-danger">' . $validation->getError('apellidos') . '</span>' : '' ?>
-                    </div>
-                </div>
-            </div>
-            <div class="form-group">
-                <input class="form-control" type="email" name="email" placeholder="Email" value="<?= old('email') ?>">
-                <?= (isset($validation) && $validation->hasError('email')) ? '<span class="text-danger">' . $validation->getError('email') . '</span>' : '' ?>
-            </div>
-            <div class="form-group">
-                <input class="form-control" id="password" type="password" name="password" placeholder="Ingresa tu contraseña">
-                <?= (isset($validation) && $validation->hasError('password')) ? '<span class="text-danger">' . $validation->getError('password') . '</span>' : '' ?>
-            </div>
-            <div class="form-group">
-                <input class="form-control" type="password" name="password_confirmation" placeholder="Confirma tu contraseña">
-                <?= (isset($validation) && $validation->hasError('password_confirmation')) ? '<span class="text-danger">' . $validation->getError('password_confirmation') . '</span>' : '' ?>
-            </div>
-            <div class="form-group">
-                <button class="btn btn-info btn-block" type="submit">Registrarse</button>
-            </div>
-
-            <div class="text-center">¿Ya eres miembro?
-                <a class="color-blue" href="<?php echo base_url('/login'); ?>">Inicie sesión aquí</a>
-            </div>
-        </form>
-    </div>
-    <!-- BEGIN PAGA BACKDROPS-->
-    <div class="sidenav-backdrop backdrop"></div>
-    <div class="preloader-backdrop">
-        <div class="page-preloader">Loading</div>
-    </div>
-    <!-- END PAGA BACKDROPS-->
-    <!-- CORE PLUGINS -->
-    <script src="<?php base_url(); ?>assets/vendors/jquery/dist/jquery.min.js" type="text/javascript"></script>
-    <script src="<?php base_url(); ?>assets/vendors/popper.js/dist/umd/popper.min.js" type="text/javascript"></script>
-    <script src="<?php base_url(); ?>assets/vendors/bootstrap/dist/js/bootstrap.min.js" type="text/javascript"></script>
-    <!-- PAGE LEVEL PLUGINS -->
-    <script src="<?php base_url(); ?>assets/vendors/jquery-validation/dist/jquery.validate.min.js" type="text/javascript"></script>
-    <!-- CORE SCRIPTS-->
-    <script src="<?php base_url(); ?>assets/js/app.js" type="text/javascript"></script>
-    <!-- PAGE LEVEL SCRIPTS-->
-    <script type="text/javascript">
-        $(function() {
-            $('#register-form').validate({
-                errorClass: "help-block",
-                rules: {
-                    first_name: {
-                        required: true,
-                        minlength: 2
-                    },
-                    last_name: {
-                        required: true,
-                        minlength: 2
-                    },
-                    email: {
-                        required: true,
-                        email: true
-                    },
-                    password: {
-                        required: true,
-                        confirmed: true
-                    },
-                    password_confirmation: {
-                        equalTo: password
-                    }
-                },
-                highlight: function(e) {
-                    $(e).closest(".form-group").addClass("has-error")
-                },
-                unhighlight: function(e) {
-                    $(e).closest(".form-group").removeClass("has-error")
-                },
-            });
-        });
-    </script>
+    <footer class="login-footer">
+        Copyright &copy; <?= date('Y'); ?> <?= esc($marcaApp['nombre']); ?> — Todos los derechos reservados &bull;
+        <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer">Developer Jojama — Visite mi página web</a>
+    </footer>
 </body>
-
 </html>

@@ -22,11 +22,25 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
+        html, body {
+            min-height: 100vh;
+            background-color: #f1f5f9 !important;
+        }
+        .page-wrapper {
+            min-height: 100vh;
+        }
         .header .page-brand {
             background-color: #0f766e !important;
         }
         .page-sidebar {
             background-color: #134e4a !important;
+            position: fixed !important;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            min-height: calc(100vh - 56px) !important;
+            overflow-y: auto;
+            z-index: 1001;
         }
         .side-menu > li.active > a,
         .side-menu > li > a:hover,
@@ -53,12 +67,20 @@
             box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
         }
         .content-wrapper {
-            min-height: calc(100vh - 56px);
-            display: flex;
-            flex-direction: column;
+            min-height: 100vh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding-top: 72px !important;
+            padding-bottom: 0 !important;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+            background-color: #f1f5f9 !important;
+            overflow-x: hidden;
         }
         .page-content {
-            flex: 1 0 auto;
+            flex: 1 0 auto !important;
+            padding: 0 0 28px 0 !important;
+            width: 100%;
         }
         .nutri-footer {
             background: #ffffff;
@@ -66,7 +88,21 @@
             padding: 14px 24px;
             font-size: 13px;
             color: #64748b;
-            margin-top: auto;
+            margin-top: auto !important;
+            margin-left: -20px;
+            margin-right: -20px;
+            flex-shrink: 0;
+        }
+        @media (max-width: 991.98px) {
+            .content-wrapper {
+                margin-left: 0 !important;
+                padding-left: 14px !important;
+                padding-right: 14px !important;
+            }
+            .nutri-footer {
+                margin-left: -14px;
+                margin-right: -14px;
+            }
         }
     </style>
 </head>
