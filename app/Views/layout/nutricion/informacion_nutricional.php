@@ -1,131 +1,94 @@
 <div class="content-wrapper">
-    <br>
-    <section class="content-header text-center">
-        <h2>Búsqueda de Recetas</h2>
-    </section>
-    <br>
-    <style>
-    .contenedor {
-        width: 100%;
-        max-width: 800px;
-        /* Ajusta el ancho máximo del contenedor según tus necesidades */
-        margin: 0 auto;
-        padding: 20px;
-        border: 1px solid #ccc;
-        background-color: #253544;
-        color: white;
-        text-align: justify;
-        border-radius: 25px;
+    <div class="page-content fade-in-up">
+        <div class="nutri-banner d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h3 class="mb-1 font-weight-bold text-white"><i class="fas fa-apple-alt mr-2"></i>Tabla de Información Nutricional</h3>
+                <p class="mb-0" style="opacity:0.9;">Consulta calorías, proteínas, carbohidratos, grasas y fibra por cada 100 g de alimentos reales (100% local, sin API)</p>
+            </div>
+            <a href="<?= base_url('calculadora-nutricional'); ?>" class="btn btn-light btn-sm font-weight-bold mt-2 mt-md-0">
+                <i class="fas fa-calculator mr-1"></i> Ir a la Calculadora
+            </a>
+        </div>
 
-    }
-
-    p {
-        text-align: justify;
-    }
-    </style>
-    <hr>
-
-    <div class="contenedor">
-        <p> La Información de Alimentos permite realizar una búsqueda basada en calorías diarias,
-            mostrando una lista de recetas junto con su contenido calórico. Cada receta incluye
-            su nombre y la cantidad precisa de calorías que aporta.
-            con tus objetivos nutricionales específicos, facilitando así una alimentación más consciente y saludable.
-        </p>
-    </div>
-    <br>
-    <section class="content">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="box box-primary">
-                    <form id="form-buscar-recetas">
-                        <div class="form-group">
-                            <label for="calorias_diarias">Ingrese las calorías diarias:</label>
-                            <input type="number" id="calorias_diarias" class="form-control" placeholder="Ejemplo: 2000">
-                        </div>
-                        <button type="submit" class="btn btn-primary">Buscar Recetas</button>
-                    </form>
-                    <hr>
-                    <div id="loader" class="text-center" style="display: none;">
-                        <img src="https://i.gifer.com/ZZ5H.gif" alt="Cargando..." style="width: 50px;">
-                        <p>Cargando búsqueda...</p>
+        <div class="card nutri-card mb-4">
+            <div class="card-body">
+                <div class="row align-items-end">
+                    <div class="col-md-5 form-group mb-md-0">
+                        <label class="small font-weight-bold">Buscar alimento</label>
+                        <input type="text" id="filtroAlimentoNombre" class="form-control" placeholder="Ej: pollo, huevo, arroz, aguacate, banano..." oninput="filtrarAlimentosTabla()">
                     </div>
-                    <div id="resultado-recetas" style="display: none;">
-                        <div class="row" id="lista-recetas"></div>
+                    <div class="col-md-4 form-group mb-md-0">
+                        <label class="small font-weight-bold">Categoría</label>
+                        <select id="filtroAlimentoCat" class="form-control" onchange="filtrarAlimentosTabla()">
+                            <option value="">Todas las categorías</option>
+                            <option>Proteínas</option>
+                            <option>Carbohidratos</option>
+                            <option>Grasas Saludables</option>
+                            <option>Legumbres</option>
+                            <option>Lácteos</option>
+                            <option>Frutas</option>
+                            <option>Verduras</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 form-group mb-md-0">
+                        <label class="small font-weight-bold">Calorías máx. (por 100g)</label>
+                        <input type="number" id="filtroAlimentoCal" class="form-control" placeholder="Ej: 200" oninput="filtrarAlimentosTabla()">
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+
+        <div class="card nutri-card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0" id="tablaInfoAlimentos">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>Alimento</th>
+                                <th>Categoría</th>
+                                <th class="text-right">Calorías (kcal)</th>
+                                <th class="text-right">Proteínas (g)</th>
+                                <th class="text-right">Carbs (g)</th>
+                                <th class="text-right">Grasas (g)</th>
+                                <th class="text-right">Fibra (g)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach (($alimentos ?? []) as $a): ?>
+                                <tr data-nombre="<?= strtolower(esc($a['nombre'])); ?>" data-cat="<?= strtolower(esc($a['categoria'])); ?>" data-cal="<?= (float) $a['calorias']; ?>">
+                                    <td class="font-weight-bold"><?= esc($a['nombre']); ?></td>
+                                    <td><span class="badge badge-info"><?= esc($a['categoria']); ?></span></td>
+                                    <td class="text-right font-weight-bold text-success"><?= $a['calorias']; ?></td>
+                                    <td class="text-right"><?= $a['proteinas']; ?></td>
+                                    <td class="text-right"><?= $a['carbohidratos']; ?></td>
+                                    <td class="text-right"><?= $a['grasas']; ?></td>
+                                    <td class="text-right"><?= $a['fibra']; ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="nutri-footer d-flex justify-content-between flex-wrap">
+        <span>Copyright &copy; <?= date('Y'); ?> <?= esc(\App\Models\AppConfigModel::obtenerMarca()['nombre']); ?> — Todos los derechos reservados</span>
+        <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" class="font-weight-bold" style="color:#0f766e;">Developer Jojama — Visite mi página web</a>
+    </footer>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
 <script>
-$(document).ready(function() {
-    // Búsqueda de recetas por calorías
-    $('#form-buscar-recetas').on('submit', function(e) {
-        e.preventDefault();
-
-        let calorias_diarias = $('#calorias_diarias').val();
-
-        if (calorias_diarias === '') {
-            alert('Por favor, ingrese las calorías diarias.');
-            return;
-        }
-
-        $.ajax({
-            url: '<?= base_url("informacion-nutricional-buscarAlimento") ?>',
-            type: 'POST',
-            data: {
-                calorias_diarias: calorias_diarias
-            },
-            dataType: 'json',
-            beforeSend: function() {
-                // Mostrar el loader antes de enviar la solicitud
-                $('#loader').show();
-                $('#resultado-recetas').hide();
-                $('#lista-recetas').empty();
-            },
-            success: function(response) {
-                $('#loader').hide();
-                if (response.success) {
-                    $('#lista-recetas').empty();
-                    let recetasFiltradas = response.recetas.filter(function(receta) {
-                        return receta.recipe.calories <= parseFloat(
-                            calorias_diarias);
-                    });
-
-                    if (recetasFiltradas.length > 0) {
-                        $.each(recetasFiltradas, function(index, receta) {
-                            $('#lista-recetas').append(`
-                                    <div class="col-md-4 mb-4">
-                                        <div class="card">
-                                            <img class="card-img-top" src="${receta.recipe.image}" alt="${receta.recipe.label}" style="height: 150px; object-fit: cover;">
-                                            <div class="card-body">
-                                                <h5 class="card-title">${receta.recipe.label}</h5>
-                                                <p class="card-text">Calorías: ${receta.recipe.calories.toFixed(2)} kcal</p>
-                                                <a href="${receta.recipe.url}" target="_blank" class="btn btn-sm btn-info">Ver receta</a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `);
-                        });
-                        $('#resultado-recetas').show();
-                    } else {
-                        $('#resultado-recetas').html(
-                            '<p>No se encontraron recetas con las calorías especificadas.</p>'
-                        ).show();
-                    }
-                } else {
-                    $('#resultado-recetas').html('<p>' + response.message + '</p>').show();
-                }
-            },
-            error: function() {
-                $('#loader').hide();
-                $('#resultado-recetas').html(
-                    '<p>Ocurrió un error al intentar buscar las recetas.</p>').show();
-            }
-        });
+function filtrarAlimentosTabla() {
+    const q = (document.getElementById('filtroAlimentoNombre').value || '').toLowerCase().trim();
+    const cat = (document.getElementById('filtroAlimentoCat').value || '').toLowerCase().trim();
+    const maxCal = parseFloat(document.getElementById('filtroAlimentoCal').value) || 0;
+    document.querySelectorAll('#tablaInfoAlimentos tbody tr').forEach(tr => {
+        const nom = tr.dataset.nombre || '';
+        const c = tr.dataset.cat || '';
+        const cal = parseFloat(tr.dataset.cal) || 0;
+        const ok = (!q || nom.includes(q)) && (!cat || c === cat) && (!maxCal || cal <= maxCal);
+        tr.style.display = ok ? '' : 'none';
     });
-});
+}
 </script>

@@ -1,206 +1,136 @@
 <div class="content-wrapper">
-    <br>
-    <section class="content-header text-center">
-        <h2>Búsqueda de Información Nutricional de Recetas</h2>
-    </section>
-    <br>
-    <style>
-    .contenedor {
-        width: 100%;
-        max-width: 800px;
-        /* Ajusta el ancho máximo del contenedor según tus necesidades */
-        margin: 0 auto;
-        padding: 20px;
-        border: 1px solid #ccc;
-        background-color: #253544;
-        color: white;
-        text-align: justify;
-        border-radius: 25px;
+    <div class="page-content fade-in-up">
+        <div class="nutri-banner d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h3 class="mb-1 font-weight-bold text-white"><i class="fas fa-calculator mr-2"></i>Calculadora Nutricional de Platos</h3>
+                <p class="mb-0" style="opacity:0.9;">Combina alimentos y gramos para calcular el aporte exacto de calorías, proteínas, carbohidratos, grasas y fibra</p>
+            </div>
+            <button type="button" class="btn btn-light btn-sm font-weight-bold mt-2 mt-md-0" onclick="limpiarCalculadora()">
+                <i class="fas fa-eraser mr-1"></i> Limpiar Plato
+            </button>
+        </div>
 
-    }
-    </style>
-    <hr>
-
-    <div class="contenedor">
-        <p>La Calculadora Nutricional ofrece a los usuarios la capacidad de calcular
-            y analizar la información nutricional de las recetas en función de los ingredientes
-            que ingresen. Al proporcionar un ingrediente específico, puedes recibir
-            detalles completos sobre las recetas que lo contienen, incluyendo datos como el
-            contenido de calorías, proteínas, grasas y carbohidratos. Esta herramienta es
-            ideal si buscas mejorar su dieta y ajustar tus comidas para cumplir
-            con tus objetivos nutricionales específicos, facilitando así una alimentación más consciente y saludable.
-        </p>
-    </div>
-    <br>
-
-    <section class="content">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="box box-primary">
-                    <!-- Formulario para ingresar los ingredientes -->
-                    <form id="form-buscar-recetas" method="post">
+        <div class="row">
+            <div class="col-lg-5 mb-4">
+                <div class="card nutri-card">
+                    <div class="card-header bg-white font-weight-bold"><i class="fas fa-plus-circle mr-2 text-success"></i>Agregar Alimento al Plato</div>
+                    <div class="card-body">
                         <div class="form-group">
-                            <label for="ingrediente">Ingrese un ingrediente:</label>
-                            <input type="text" class="form-control" id="ingrediente" name="ingrediente"
-                                placeholder="Ej: pollo, arroz, carne de res, pescado etc.">
+                            <label class="font-weight-bold small">Selecciona un alimento</label>
+                            <select id="calc_alimento" class="form-control">
+                                <?php foreach (($alimentos ?? []) as $a): ?>
+                                    <option value="<?= (int) $a['id']; ?>"
+                                        data-nombre="<?= esc($a['nombre']); ?>"
+                                        data-cal="<?= (float) $a['calorias']; ?>"
+                                        data-prot="<?= (float) $a['proteinas']; ?>"
+                                        data-carb="<?= (float) $a['carbohidratos']; ?>"
+                                        data-gras="<?= (float) $a['grasas']; ?>"
+                                        data-fib="<?= (float) $a['fibra']; ?>">
+                                        <?= esc($a['nombre']); ?> (<?= $a['calorias']; ?> kcal / 100g)
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
-                        <button type="submit" class="btn btn-primary">Buscar Recetas</button>
+                        <div class="form-group">
+                            <label class="font-weight-bold small">Cantidad en gramos (g)</label>
+                            <input type="number" id="calc_gramos" class="form-control" value="150" min="5" step="5">
+                        </div>
+                        <button type="button" class="btn btn-success btn-block font-weight-bold" onclick="agregarAlimentoCalc()">
+                            <i class="fas fa-plus mr-1"></i> Añadir al Cálculo
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-                    </form>
-                    <hr>
-                    <!-- Contenedor del loader -->
-                    <div id="loader" class="text-center" style="display: none;">
-                        <img src="https://i.gifer.com/ZZ5H.gif" alt="Cargando..." style="width: 50px;">
-                        <p>Cargando búsqueda...</p>
-                    </div>
-                    <!-- Mostrar el resultado de la búsqueda -->
-                    <div id="resultado-recetas" style="display: none; margin-top: 20px;">
-                        <div class="row" id="lista-recetas">
-                            <!-- Las recetas se mostrarán aquí -->
+            <div class="col-lg-7 mb-4">
+                <div class="card nutri-card">
+                    <div class="card-header bg-white font-weight-bold"><i class="fas fa-chart-pie mr-2 text-primary"></i>Resumen Nutricional del Plato</div>
+                    <div class="card-body">
+                        <div class="row text-center mb-3">
+                            <div class="col-6 col-md mb-2"><div class="p-2 rounded bg-light"><small class="text-muted d-block">Calorías</small><strong class="text-success" id="tot_cal" style="font-size:1.25rem;">0</strong> <small>kcal</small></div></div>
+                            <div class="col-6 col-md mb-2"><div class="p-2 rounded bg-light"><small class="text-muted d-block">Proteínas</small><strong id="tot_prot" style="font-size:1.25rem;">0</strong> <small>g</small></div></div>
+                            <div class="col-6 col-md mb-2"><div class="p-2 rounded bg-light"><small class="text-muted d-block">Carbs</small><strong id="tot_carb" style="font-size:1.25rem;">0</strong> <small>g</small></div></div>
+                            <div class="col-6 col-md mb-2"><div class="p-2 rounded bg-light"><small class="text-muted d-block">Grasas</small><strong id="tot_gras" style="font-size:1.25rem;">0</strong> <small>g</small></div></div>
+                            <div class="col-12 col-md mb-2"><div class="p-2 rounded bg-light"><small class="text-muted d-block">Fibra</small><strong id="tot_fib" style="font-size:1.25rem;">0</strong> <small>g</small></div></div>
                         </div>
-                    </div>
-                    <!-- Mensaje de error -->
-                    <div id="mensaje-error" class="text-center" style="display: none; margin-top: 20px;">
-                        <p id="error-texto"></p>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0" id="tblPlatoCalc">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Alimento</th>
+                                        <th class="text-right">Gramos</th>
+                                        <th class="text-right">Kcal</th>
+                                        <th class="text-right">P / C / G</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="filaVaciaCalc"><td colspan="5" class="text-center text-muted py-3">Agrega alimentos a la izquierda para calcular tu plato.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+
+    <footer class="nutri-footer d-flex justify-content-between flex-wrap">
+        <span>Copyright &copy; <?= date('Y'); ?> <?= esc(\App\Models\AppConfigModel::obtenerMarca()['nombre']); ?> — Todos los derechos reservados</span>
+        <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" class="font-weight-bold" style="color:#0f766e;">Developer Jojama — Visite mi página web</a>
+    </footer>
 </div>
 
-<!-- Estilos personalizados -->
-<style>
-.receta-card {
-    border: 2px solid;
-    border-radius: 10px;
-    padding: 15px;
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.receta-card img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 10px;
-    margin-bottom: 10px;
-}
-
-.receta-card:nth-child(1) {
-    border-color: #ff5733;
-    /* Rojo */
-}
-
-.receta-card:nth-child(2) {
-    border-color: #33c4ff;
-    /* Azul */
-}
-
-.receta-card:nth-child(3) {
-    border-color: #33ff8e;
-    /* Verde */
-}
-
-/* Haz que las tarjetas ocupen 1/3 del ancho en pantallas grandes, y se ajusten a 1/2 o 1/1 en pantallas más pequeñas */
-@media (min-width: 768px) {
-    .receta-col {
-        flex: 0 0 33.3333%;
-        max-width: 33.3333%;
-    }
-}
-
-@media (max-width: 767.98px) {
-    .receta-col {
-        flex: 0 0 50%;
-        max-width: 50%;
-    }
-}
-
-@media (max-width: 575.98px) {
-    .receta-col {
-        flex: 0 0 100%;
-        max-width: 100%;
-    }
-}
-</style>
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-$(document).ready(function() {
-    $('#form-buscar-recetas').on('submit', function(e) {
-        e.preventDefault();
+let itemsPlato = [];
 
-        let ingrediente = $('#ingrediente').val();
-
-        if (ingrediente === '') {
-            alert('Por favor, ingrese un ingrediente.');
-            return;
-        }
-
-        $.ajax({
-            url: '<?= base_url("/calculadora-nutricional-informacionReceta") ?>', // Ruta al controlador de búsqueda de recetas
-            type: 'POST',
-            data: {
-                ingrediente: ingrediente
-            },
-            dataType: 'json',
-            beforeSend: function() {
-                // Mostrar el loader antes de enviar la solicitud
-                $('#loader').show();
-                $('#resultado-recetas').hide();
-                $('#mensaje-error').hide();
-                $('#lista-recetas').html('');
-            },
-            success: function(response) {
-                $('#loader').hide();
-                if (response.recetas.length > 0) {
-                    $('#lista-recetas').empty();
-                    // Verifica si hay información nutricional disponible
-                    response.recetas.forEach(function(receta) {
-                        let recetaHTML = '';
-
-                        if (receta.recipe.totalNutrients) {
-                            let nutrients = receta.recipe.totalNutrients;
-
-                            recetaHTML = `
-                                    <div class="col receta-col">
-                                        <div class="receta-card">
-                                            <img src="${receta.recipe.image}" alt="Imagen de ${receta.recipe.label}">
-                                            <strong>${receta.recipe.label}</strong><br>
-                                            Calorías: ${receta.recipe.calories.toFixed(2)} kcal<br>
-                                            Proteínas: ${(nutrients.PROCNT ? nutrients.PROCNT.quantity.toFixed(2) : 'N/A')} g<br>
-                                            Grasas: ${(nutrients.FAT ? nutrients.FAT.quantity.toFixed(2) : 'N/A')} g<br>
-                                            Carbohidratos: ${(nutrients.CHOCDF ? nutrients.CHOCDF.quantity.toFixed(2) : 'N/A')} g<br>
-                                        </div>
-                                    </div>`;
-                        } else {
-                            recetaHTML = `
-                                    <div class="col receta-col">
-                                        <div class="receta-card">
-                                            <img src="${receta.recipe.image}" alt="Imagen de ${receta.recipe.label}">
-                                            <strong>${receta.recipe.label}</strong><br>
-                                            Calorías: ${receta.recipe.calories.toFixed(2)} kcal<br>
-                                            Información nutricional no disponible<br>
-                                        </div>
-                                    </div>`;
-                        }
-
-                        $('#lista-recetas').append(recetaHTML);
-                    });
-
-                    $('#resultado-recetas').show();
-                } else {
-                    $('#mensaje-error').show();
-                    $('#error-texto').text(
-                        'No se encontraron recetas para el ingrediente ingresado.');
-                }
-            },
-            error: function() {
-                $('#loader').hide();
-                $('#mensaje-error').show();
-                $('#error-texto').text('Ocurrió un error al intentar buscar las recetas.');
-            }
-        });
+function agregarAlimentoCalc() {
+    const sel = document.getElementById('calc_alimento');
+    const opt = sel.options[sel.selectedIndex];
+    const g = parseFloat(document.getElementById('calc_gramos').value) || 0;
+    if (!opt || g <= 0) return;
+    const f = g / 100;
+    itemsPlato.push({
+        nombre: opt.dataset.nombre,
+        gramos: g,
+        cal: +(parseFloat(opt.dataset.cal) * f).toFixed(1),
+        prot: +(parseFloat(opt.dataset.prot) * f).toFixed(1),
+        carb: +(parseFloat(opt.dataset.carb) * f).toFixed(1),
+        gras: +(parseFloat(opt.dataset.gras) * f).toFixed(1),
+        fib: +(parseFloat(opt.dataset.fib) * f).toFixed(1),
     });
-});
+    renderPlatoCalc();
+}
+
+function quitarItemCalc(idx) {
+    itemsPlato.splice(idx, 1);
+    renderPlatoCalc();
+}
+
+function limpiarCalculadora() {
+    itemsPlato = [];
+    renderPlatoCalc();
+}
+
+function renderPlatoCalc() {
+    const tbody = document.querySelector('#tblPlatoCalc tbody');
+    if (itemsPlato.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Agrega alimentos a la izquierda para calcular tu plato.</td></tr>';
+    } else {
+        tbody.innerHTML = itemsPlato.map((it, i) => `<tr>
+            <td class="font-weight-bold">${it.nombre}</td>
+            <td class="text-right">${it.gramos} g</td>
+            <td class="text-right text-success font-weight-bold">${it.cal}</td>
+            <td class="text-right small">${it.prot}g / ${it.carb}g / ${it.gras}g</td>
+            <td class="text-center"><button type="button" class="btn btn-xs btn-outline-danger" onclick="quitarItemCalc(${i})">&times;</button></td>
+        </tr>`).join('');
+    }
+    const sum = (k) => itemsPlato.reduce((a, b) => a + b[k], 0).toFixed(1);
+    document.getElementById('tot_cal').textContent = Math.round(parseFloat(sum('cal')));
+    document.getElementById('tot_prot').textContent = sum('prot');
+    document.getElementById('tot_carb').textContent = sum('carb');
+    document.getElementById('tot_gras').textContent = sum('gras');
+    document.getElementById('tot_fib').textContent = sum('fib');
+}
 </script>

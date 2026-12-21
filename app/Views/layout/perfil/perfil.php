@@ -91,7 +91,46 @@
 
                             <!-- Objetivos y Requerimientos -->
                             <fieldset>
-                                <legend>Objetivos y Requerimientos</legend>
+                                <legend class="d-flex flex-wrap justify-content-between align-items-center">
+                                    <span>Objetivos y Requerimientos</span>
+                                    <button type="button" class="btn btn-sm btn-success font-weight-bold" onclick="calcularImcYMacros()">
+                                        <i class="fas fa-magic mr-1"></i> Calcular IMC y Macros Automáticamente
+                                    </button>
+                                </legend>
+                                <div id="resumenImcPerfil" class="alert alert-success py-2 small" style="display:none;"></div>
+                                <script>
+                                function calcularImcYMacros() {
+                                    const edad = parseFloat(document.getElementById('edad').value) || 28;
+                                    const peso = parseFloat(document.getElementById('peso').value) || 70;
+                                    const altura = parseFloat(document.getElementById('altura').value) || 170;
+                                    const genero = document.getElementById('genero').value || 'masculino';
+                                    const act = document.getElementById('nivel_actividad').value || 'moderado';
+                                    const obj = document.getElementById('objetivo_salud').value || 'mantener salud';
+
+                                    const imc = (peso / Math.pow(altura / 100, 2)).toFixed(1);
+                                    const cat = imc < 18.5 ? 'Bajo peso' : (imc < 25 ? 'Peso saludable' : (imc < 30 ? 'Sobrepeso' : 'Obesidad'));
+                                    const tmb = genero === 'femenino'
+                                        ? (10 * peso) + (6.25 * altura) - (5 * edad) - 161
+                                        : (10 * peso) + (6.25 * altura) - (5 * edad) + 5;
+                                    const factor = act === 'alto' ? 1.725 : (act === 'bajo' ? 1.375 : 1.55);
+                                    let cal = Math.round(tmb * factor);
+                                    if (obj === 'bajar peso') cal = Math.max(1300, cal - 400);
+                                    if (obj === 'aumentar musculo') cal += 300;
+                                    const prot = Math.round(peso * (obj === 'aumentar musculo' ? 2.0 : 1.6));
+                                    const gras = Math.round((cal * 0.27) / 9);
+                                    const carb = Math.max(50, Math.round((cal - (prot * 4) - (gras * 9)) / 4));
+
+                                    const setIf = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                                    setIf('calorias_diarias', cal);
+                                    setIf('proteinas_diarias', prot);
+                                    setIf('carbohidratos_diarios', carb);
+                                    setIf('grasas_diarias', gras);
+
+                                    const box = document.getElementById('resumenImcPerfil');
+                                    box.innerHTML = `<strong>IMC: ${imc} (${cat})</strong> &bull; Metas calculadas: <strong>${cal} kcal</strong> | Proteínas: <strong>${prot}g</strong> | Carbs: <strong>${carb}g</strong> | Grasas: <strong>${gras}g</strong>. Recuerda guardar el perfil.`;
+                                    box.style.display = 'block';
+                                }
+                                </script>
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
                                         <label for="objetivo_salud">Objetivo de Salud</label>

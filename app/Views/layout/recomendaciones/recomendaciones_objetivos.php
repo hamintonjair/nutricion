@@ -1,126 +1,71 @@
 <div class="content-wrapper">
-    <br>
-    <section class="content-header text-center">
-        <h2>Recomendaciones Nutricionales Según Tus Objetivos</h2>
-    </section>
-    <br>
-    <style>
-    .contenedor {
-        width: 100%;
-        max-width: 800px;
-        /* Ajusta el ancho máximo del contenedor según tus necesidades */
-        margin: 0 auto;
-        padding: 20px;
-        border: 1px solid #ccc;
-        background-color: #253544;
-        color: white;
-        text-align: justify;
-        border-radius: 25px;
-    }
-
-    p {
-        text-align: justify;
-    }
-    </style>
-    <hr>
-
-    <div class="contenedor">
-        <p> La sección de Recomendaciones Nutricionales Según Tus Objetivos
-            proporciona asesoramiento personalizado basado en los objetivos específicos,
-            como perder peso, ganar masa muscular o mantener un estilo de vida saludable. Al ingresar detalles
-            sobre tus metas y necesidades nutricionales, la herramienta genera recomendaciones adaptadas,
-            incluyendo sugerencias de alimentos, proporciones de macronutrientes y calorías diarias recomendadas.
-            Esta funcionalidad es ideal para quienes buscan orientación profesional para alcanzar sus metas de
-            salud y bienestar de manera efectiva y sostenible.
-        </p>
-    </div>
-    <br>
-    <section class="content">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="box box-primary">
-                    <h3>Tus Objetivos y Requerimientos:</h3>
-                    <ul>
-                        <li><strong>Objetivo de Salud:</strong> <?= esc($objetivos['objetivo_salud']) ?></li>
-                        <li><strong>Calorías Diarias:</strong> <?= esc($objetivos['calorias_diarias']) ?> kcal</li>
-                        <li><strong>Carbohidratos Diarios:</strong> <?= esc($objetivos['carbohidratos_diarios']) ?> g
-                        </li>
-                        <li><strong>Proteínas Diarias:</strong> <?= esc($objetivos['proteinas_diarias']) ?> g</li>
-                        <li><strong>Grasas Diarias:</strong> <?= esc($objetivos['grasas_diarias']) ?> g</li>
-                    </ul>
-                    <hr>
-                    <div id="loader" class="text-center" style="display: none;">
-                        <img src="https://i.gifer.com/ZZ5H.gif" alt="Cargando..." style="width: 50px;">
-                        <p>Cargando recomendaciones...</p>
-                    </div>
-                    <!-- Div para mostrar recomendaciones -->
-                    <div id="resultados" class="mt-4"></div>
-                </div>
+    <div class="page-content fade-in-up">
+        <div class="nutri-banner d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h3 class="mb-1 font-weight-bold text-white"><i class="fas fa-bullseye mr-2"></i>Recetas según tus Objetivos y Macros</h3>
+                <p class="mb-0" style="opacity:0.9;">Opciones ajustadas a tu meta diaria de calorías, proteínas, carbohidratos y grasas</p>
             </div>
+            <a href="<?= base_url('perfil'); ?>" class="btn btn-light btn-sm font-weight-bold mt-2 mt-md-0">
+                <i class="fas fa-sliders-h mr-1"></i> Ajustar Metas
+            </a>
         </div>
-    </section>
+
+        <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-2"><div class="card nutri-card p-3 text-center"><small class="text-muted">Objetivo</small><div class="font-weight-bold text-capitalize text-success"><?= esc($objetivos['objetivo_salud']); ?></div></div></div>
+            <div class="col-md-3 col-6 mb-2"><div class="card nutri-card p-3 text-center"><small class="text-muted">Calorías / día</small><div class="font-weight-bold text-primary"><?= (int) $objetivos['calorias_diarias']; ?> kcal</div></div></div>
+            <div class="col-md-3 col-6 mb-2"><div class="card nutri-card p-3 text-center"><small class="text-muted">Proteínas / Carbs</small><div class="font-weight-bold"><?= (int) $objetivos['proteinas_diarias']; ?>g / <?= (int) $objetivos['carbohidratos_diarios']; ?>g</div></div></div>
+            <div class="col-md-3 col-6 mb-2"><div class="card nutri-card p-3 text-center"><small class="text-muted">Grasas / día</small><div class="font-weight-bold"><?= (int) $objetivos['grasas_diarias']; ?> g</div></div></div>
+        </div>
+
+        <div class="row">
+            <?php foreach (($recetas ?? []) as $r): ?>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card nutri-card h-100 d-flex flex-column">
+                        <div class="card-header bg-white border-0 pb-0 d-flex justify-content-between">
+                            <span class="badge badge-success px-2 py-1"><?= esc($r['categoria']); ?></span>
+                            <span class="badge badge-primary text-capitalize px-2 py-1"><?= esc($r['objetivo']); ?></span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="font-weight-bold text-dark mb-2"><?= esc($r['titulo']); ?></h5>
+                            <div class="d-flex justify-content-between text-center rounded p-2 mb-3" style="background:#f0fdf4;border:1px solid #dcfce7;">
+                                <div><div class="font-weight-bold text-success"><?= (int) $r['calorias']; ?></div><small class="text-muted">kcal</small></div>
+                                <div><div class="font-weight-bold"><?= $r['proteinas']; ?>g</div><small class="text-muted">Prot</small></div>
+                                <div><div class="font-weight-bold"><?= $r['carbohidratos']; ?>g</div><small class="text-muted">Carb</small></div>
+                                <div><div class="font-weight-bold"><?= $r['grasas']; ?>g</div><small class="text-muted">Grasa</small></div>
+                            </div>
+                            <p class="small text-muted mb-3"><?= esc(mb_strimwidth((string) $r['preparacion'], 0, 120, '...')); ?></p>
+                            <button type="button" class="btn btn-success btn-sm mt-auto font-weight-bold" onclick="agregarRecetaObj('<?= esc($r['titulo'], 'js'); ?>', '<?= esc($r['categoria'], 'js'); ?>')">
+                                <i class="fas fa-calendar-plus mr-1"></i> Agregar al Planificador
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <footer class="nutri-footer d-flex justify-content-between flex-wrap">
+        <span>Copyright &copy; <?= date('Y'); ?> <?= esc(\App\Models\AppConfigModel::obtenerMarca()['nombre']); ?> — Todos los derechos reservados</span>
+        <a href="https://dev-jojama.onrender.com/" target="_blank" rel="noopener noreferrer" class="font-weight-bold" style="color:#0f766e;">Developer Jojama — Visite mi página web</a>
+    </footer>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-$(document).ready(function() {
-    let userId = <?= $userId ?>; // Asegúrate de pasar el ID del usuario desde el backend
-
-    // Realiza la solicitud AJAX para obtener las recomendaciones según los objetivos
-    $.ajax({
-        url: '<?= base_url('recetas-recomendaciones-por-objetivos') ?>',
-        type: 'GET',
-        data: {
-            user_id: userId
-        },
-        beforeSend: function() {
-            // Mostrar el loader antes de enviar la solicitud
-            $('#loader').show();
-            $('#resultados').html('');
-        },
-        success: function(response) {
-            $('#loader').hide();
-
-            let recetas = response.recetas;
-            let resultadosHtml = '';
-
-            if (recetas.length > 0) {
-                resultadosHtml += '<h2>Resultados:</h2><div class="row">';
-                recetas.forEach(function(receta) {
-                    resultadosHtml += '<div class="col-md-4">';
-                    resultadosHtml += '<div class="card mb-4">';
-                    resultadosHtml += '<img src="' + receta.image +
-                        '" class="card-img-top" alt="' + receta.label + '">';
-                    resultadosHtml += '<div class="card-body">';
-                    resultadosHtml += '<h5 class="card-title">' + receta.label + '</h5>';
-                    resultadosHtml += '<p class="card-text">Calorías: ' + Math.round(receta
-                        .nutrition.calories) + '</p>';
-
-                    if (receta.nutrition.totalNutrients) {
-                        resultadosHtml += '<ul class="list-unstyled">';
-                        $.each(receta.nutrition.totalNutrients, function(nutriente, info) {
-                            resultadosHtml += '<li><strong>' + info.label +
-                                ':</strong> ' + Math.round(info.quantity, 2) + ' ' +
-                                info.unit + '</li>';
-                        });
-                        resultadosHtml += '</ul>';
-                    }
-
-                    resultadosHtml += '<a href="' + receta.url +
-                        '" class="btn btn-primary" target="_blank">Ver Receta</a>';
-                    resultadosHtml += '</div></div></div>';
-                });
-                resultadosHtml += '</div>';
-            } else {
-                resultadosHtml = '<p>No se encontraron recetas para tus objetivos.</p>';
-            }
-
-            $('#resultados').html(resultadosHtml);
-        },
-        error: function() {
-            $('#loader').hide();
-            $('#resultados').html('<p>Ocurrió un error al cargar las recomendaciones.</p>');
-        }
+function agregarRecetaObj(titulo, categoria) {
+    const mapC = { 'Desayuno': 'desayuno', 'Almuerzo': 'almuerzo', 'Cena': 'cena', 'Snack': 'desayuno' };
+    const defC = mapC[categoria] || 'almuerzo';
+    Swal.fire({
+        title: 'Agregar al Plan Semanal',
+        html: `<p class="small font-weight-bold">${titulo}</p>
+            <select id="so_dia" class="form-control mb-2"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select>
+            <select id="so_com" class="form-control"><option value="desayuno" ${defC==='desayuno'?'selected':''}>Desayuno</option><option value="almuerzo" ${defC==='almuerzo'?'selected':''}>Almuerzo</option><option value="cena" ${defC==='cena'?'selected':''}>Cena</option></select>`,
+        showCancelButton: true, confirmButtonText: 'Guardar', confirmButtonColor: '#0f766e',
+        preConfirm: () => ({ dia: document.getElementById('so_dia').value, comida: document.getElementById('so_com').value })
+    }).then(r => {
+        if (!r.isConfirmed) return;
+        const fd = new FormData(); fd.append('dia', r.value.dia); fd.append('comida', r.value.comida); fd.append('titulo', titulo);
+        fetch('<?= base_url('planificador/agregar-receta'); ?>', { method: 'POST', body: fd })
+            .then(x => x.json()).then(d => Swal.fire(d.ok ? '¡Agregada!' : 'Error', d.message, d.ok ? 'success' : 'error'));
     });
-});
+}
 </script>

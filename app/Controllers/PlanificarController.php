@@ -99,5 +99,67 @@ class PlanificarController extends Controller
         return redirect()->to(base_url('/planificar-comidas'));
 
     }
-    
+
+    // Agregar una receta directamente al planificador semanal en 1 clic
+    public function agregarReceta()
+    {
+        $session = session();
+        if (empty($session->get('logged_in'))) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+
+        $userId = (int) $session->get('id');
+        $dia = trim((string) $this->request->getPost('dia')) ?: 'Lunes';
+        $comida = strtolower(trim((string) $this->request->getPost('comida')));
+        $titulo = trim((string) $this->request->getPost('titulo'));
+
+        if (!in_array($comida, ['desayuno', 'almuerzo', 'cena'], true) || $titulo === '') {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Selecciona el día y el tiempo de comida.']);
+        }
+
+        $db = \Config\Database::connect();
+        $existente = $db->table('planificador')
+            ->where('user_id', $userId)
+            ->where('dia', $dia)
+            ->orderBy('id', 'DESC')
+            ->get()
+            ->getRowArray();
+
+        if ($existente) {
+            $db->table('planificador')->where('id', $existente['id'])->update([$comida => $titulo]);
+        } else {
+            $data = [
+                'user_id'   => $userId,
+                'dia'       => $dia,
+                'desayuno'  => $comida === 'desayuno' ? $titulo : '',
+                'almuerzo'  => $comida === 'almuerzo' ? $titulo : '',
+                'cena'      => $comida === 'cena' ? $titulo : '',
+                'realizado' => 0,
+            ];
+            $db->table('planificador')->insert($data);
+        }
+
+        return $this->response->setJSON([
+            'ok' => true,
+            'message' => '"' . $titulo . '" agregada al ' . ucfirst($comida) . ' del ' . $dia . '.',
+        ]);
+    }
+
+    // Vista limpia lista para imprimir / guardar como PDF del plan semanal
+    public function exportarPdf()
+    {
+        $session = session();
+        if (empty($session->get('logged_in'))) {
+            return redirect()->to(base_url('/login'));
+        }
+
+        $userId = (int) $session->get('id');
+        $userModel = new \App\Models\UserModel();
+        $data['perfil'] = $userModel->find($userId);
+        $data['planificacion'] = $this->planificar->getPlanificacion($userId);
+        $data['marca'] = \App\Models\AppConfigModel::obtenerMarca();
+
+        return view('layout/planificador/plan_pdf', $data);
+    }
+
 }

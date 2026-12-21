@@ -2,6 +2,14 @@
     <br>
     <section class="content-header text-center">
         <h2>Planificador de Comidas</h2>
+        <div class="mt-2">
+            <a href="<?= base_url('planificador/exportar-pdf'); ?>" target="_blank" class="btn btn-danger btn-sm font-weight-bold">
+                <i class="fas fa-file-pdf mr-1"></i> Exportar / Imprimir Plan en PDF
+            </a>
+            <a href="<?= base_url('recetas-basadas-a-la-planificacion'); ?>" class="btn btn-success btn-sm font-weight-bold ml-1">
+                <i class="fas fa-utensils mr-1"></i> Buscar Recetas
+            </a>
+        </div>
     </section>
     <br>
     <style>

@@ -4,317 +4,216 @@ namespace App\Controllers;
 
 use CodeIgniter\Controller;
 use App\Models\UserModel;
-// header('Content-Type: text/html; charset=utf-8');
-
+use App\Models\RecetaLocalModel;
+use App\Models\AppConfigModel;
 
 class RecomendacionesController extends Controller
 {
-    protected $usuario;
-    protected $openai;
-
-    private $api_id_recetas = '130e10c5';
-    private $api_key_recetas = '3bec4d199a676d5783a0f53367a05b13';
-    private $api_id_nutricional = '90c2d60a';
-    private $api_key_nutricional = '750f1619af26709231130fa8899d1c5f';
+    protected UserModel $usuario;
+    protected RecetaLocalModel $recetaModel;
 
     public function __construct()
     {
-        $this->usuario = new UserModel;
+        $this->usuario = new UserModel();
+        $this->recetaModel = new RecetaLocalModel();
     }
 
+    // Vista de Recomendaciones según condiciones médicas, alergias, intolerancias y dieta
     public function view()
     {
-        $userId = session()->get('id');
         $session = session();
-
         if (empty($session->get('logged_in'))) {
             return redirect()->to(base_url('/login'));
-        } else {
-
-            $perfil = $this->usuario->where('id', $userId)->first();
-
-            if ($perfil) {
-                $condiciones = [
-                    'condiciones_medicas' => $perfil['condiciones_medicas'],
-                    'alergias' =>  $perfil['alergias'],
-                    'intolerancias' => $perfil['intolerancias'],
-                    'tipo_dieta' => $perfil['tipo_dieta'],
-                ];
-
-                echo view('layout/admin/header');
-                echo view('layout/admin/navbar');
-                echo view('layout/admin/sidebar');
-                echo view('layout/recomendaciones/recomendacion', ['userId' => $userId, 'condiciones' => $condiciones]);
-                echo view('layout/admin/footer');
-            } else {
-                return 'No se encontraron condiciones para este usuario.';
-            }
         }
-    }
-    public function obtenerRecomendaciones($userId)
-    {
-        // Obtener el perfil del usuario
-        $perfil = $this->usuario->where('id', $userId)->first();
 
+        $userId = $session->get('id');
+        $perfil = $this->usuario->find($userId);
         if (!$perfil) {
-            return 'No se encontraron condiciones para este usuario.';
+            return redirect()->to(base_url('/perfil'));
         }
 
-        // Construir el prompt basado en el perfil del usuario
-        $prompt = "Proporciona recomendaciones generales para llevar un estilo de vida saludable, considerando lo siguiente:\n" .
-            "- Condiciones médicas: {$perfil['condiciones_medicas']}\n" .
-            "- Peso: {$perfil['peso']} kg\n" .
-            "- Altura: {$perfil['altura']} cm\n" .
-            "- Edad: {$perfil['edad']} años\n" .
-            "- Género: {$perfil['genero']}\n" .
-            "- Nivel de actividad: {$perfil['nivel_actividad']}\n" .
-            "- Objetivo de salud: {$perfil['objetivo_salud']}\n" .
-            "- Calorías diarias: {$perfil['calorias_diarias']}\n" .
-            "- Carbohidratos diarios: {$perfil['carbohidratos_diarios']}\n" .
-            "- Proteínas diarias: {$perfil['proteinas_diarias']}\n" .
-            "- Grasas diarias: {$perfil['grasas_diarias']}\n" .
-            "- Alergias: {$perfil['alergias']}\n" .
-            "- Intolerancias: {$perfil['intolerancias']}\n\n" .
-            "Por favor, proporciona un plan de ejercicio y dieta personalizado basado en la información anterior.";
-
-        // Ejecutar el script de Python
-        $scriptPath = "C:\\Users\\mafia\\AppData\\Local\\Programs\\Python\\Python39\\python.exe";
-        $pythonScript = "C:\\xampp\\htdocs\\nutricion\\scripts\\gemini_script.py";
-        $command = "$scriptPath $pythonScript " . escapeshellarg($prompt);
-
-        // Obtener la salida del script
-        $output = shell_exec($command);
-
-        // Limpiar la salida
-        $recomendaciones = htmlspecialchars($output); // Limpiar caracteres especiales
-        $recomendaciones = nl2br($recomendaciones); // Convertir saltos de línea a <br>
-
-        // Eliminar asteriscos
-        $recomendaciones = str_replace(['*', '**'], '', $recomendaciones);
-
-        // Verificar si se obtuvo una respuesta
-        return $this->renderRecomendaciones($recomendaciones, $perfil);
+        $recetas = $this->recetaModel->recomendarPorPerfil($perfil);
+        echo view('layout/admin/header');
+        echo view('layout/admin/navbar');
+        echo view('layout/admin/sidebar');
+        echo view('layout/recomendaciones/recomendacion', [
+            'userId'      => $userId,
+            'perfil'      => $perfil,
+            'condiciones' => $perfil,
+            'recetas'     => $recetas,
+        ]);
+        echo view('layout/admin/footer');
     }
 
-    private function renderRecomendaciones($recomendaciones, $perfil)
-    {
-        // Formatear la información del perfil en dos columnas
-        $perfilInfo = '
-        <div class="row">
-            <div class="col-md-6">
-                <p><strong>Información de tu perfil:</strong></p>
-                <ul>
-                    <li><strong>Condiciones médicas:</strong> ' . htmlspecialchars($perfil['condiciones_medicas']) . '</li>
-                    <li><strong>Peso:</strong> ' . htmlspecialchars($perfil['peso']) . ' kg</li>
-                    <li><strong>Altura:</strong> ' . htmlspecialchars($perfil['altura']) . ' cm</li>
-                    <li><strong>Edad:</strong> ' . htmlspecialchars($perfil['edad']) . ' años</li>
-                    <li><strong>Género:</strong> ' . htmlspecialchars($perfil['genero']) . '</li>
-                    <li><strong>Nivel de actividad:</strong> ' . htmlspecialchars($perfil['nivel_actividad']) . '</li>
-                </ul>
-            </div>
-            <div class="col-md-6">
-                <ul>
-                    <li><strong>Objetivo de salud:</strong> ' . htmlspecialchars($perfil['objetivo_salud']) . '</li>
-                    <li><strong>Calorías diarias:</strong> ' . htmlspecialchars($perfil['calorias_diarias']) . '</li>
-                    <li><strong>Carbohidratos diarios:</strong> ' . htmlspecialchars($perfil['carbohidratos_diarios']) . '</li>
-                    <li><strong>Proteínas diarias:</strong> ' . htmlspecialchars($perfil['proteinas_diarias']) . '</li>
-                    <li><strong>Grasas diarias:</strong> ' . htmlspecialchars($perfil['grasas_diarias']) . '</li>
-                    <li><strong>Alergias:</strong> ' . htmlspecialchars($perfil['alergias']) . '</li>
-                    <li><strong>Intolerancias:</strong> ' . htmlspecialchars($perfil['intolerancias']) . '</li>
-                </ul>
-            </div>
-        </div>';
-
-        return '
-        <div class="content-wrapper">
-            <br>
-            <section class="content-header text-center">
-                <h2>Recomendaciones Personalizadas por la IA</h2>
-            </section>
-                    <br>
-            <style>
-    .contenedor {
-        width: 100%;
-        max-width: 800px;
-        /* Ajusta el ancho máximo del contenedor según tus necesidades */
-        margin: 0 auto;
-        padding: 20px;
-        border: 1px solid #ccc;
-        background-color: #253544;
-        color: white;
-        text-align: justify;
-                border-radius: 25px;
-
-    }
-
-    p {
-        text-align: justify;
-    }
-    </style>
-    <hr>
-
-    <div class="contenedor">
-        <p>  Basado en tu perfil, aquí tienes algunas recomendaciones personalizadas de ejercicio y dieta, 
-    generadas por nuestro módulo de inteligencia artificial. Este sistema analiza tu información personal, 
-    como condiciones médicas, peso, altura y nivel de actividad, para ofrecerte un plan adaptado a tus necesidades. 
-    A continuación, encontrarás recomendaciones específicas diseñadas para ayudarte a alcanzar tus objetivos de salud y bienestar.
-        </p>
-    </div>
-    <br>
-            <section class="content ">
-                <div class="row justify-content-center">
-                            <div class="col-md-8 bg-white p-4" style="border-radius: 8px;">' . $perfilInfo . '</div>
-
-                    <div class="col-md-8 bg-white p-4 border-16" style="border-radius: 10px;">
-                        <div class="box box-primary">
-                            <div class="box-body">
-                                <p><strong>Recomendaciones:</strong></p>
-                                <p style="text-align: justify;">' . $recomendaciones . '</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>';
-    }
-
-    public function iaView()
-    {
-        $userId = session()->get('id');
-        $session = session();
-
-        // Verificar si el usuario está logueado
-        if (empty($session->get('logged_in'))) {
-            return redirect()->to(base_url('/login'));
-        } else {
-            // Obtener el perfil del usuario
-            $perfil = $this->usuario->where('id', $userId)->first();
-
-            if ($perfil) {
-                // Obtener las recomendaciones
-                $recomendaciones = $this->obtenerRecomendaciones($userId);
-
-                // Cargar las vistas
-                echo view('layout/admin/header');
-                echo view('layout/admin/navbar');
-                echo view('layout/admin/sidebar');
-                echo view('layout/recomendaciones/ia', [
-                    'userId' => $userId,
-                    'perfil' => $perfil,
-                    'recomendaciones' => $recomendaciones
-                ]);
-                echo view('layout/admin/footer');
-            } else {
-                return 'No se encontraron condiciones para este usuario.';
-            }
-        }
-    }
-
-
-    // recomendaciones nutricionales
+    // API JSON de recomendaciones según perfil (catálogo propio)
     public function recomendaciones()
     {
         $userId = session()->get('id');
-        $perfil = $this->usuario->where('id', $userId)->first();
-
+        $perfil = $this->usuario->find($userId);
         if (!$perfil) {
-            return $this->response->setJSON(['error' => 'No se encontró el perfil del usuario.']);
+            return $this->response->setJSON(['ok' => false, 'error' => 'Perfil no encontrado.']);
+        }
+        $recetas = $this->recetaModel->recomendarPorPerfil($perfil);
+        return $this->response->setJSON(['ok' => true, 'recetas' => $recetas]);
+    }
+
+    // Vista Recomendaciones IA (PHP cURL a Gemini si está configurado, o Motor Nutricional Inteligente Local)
+    public function iaView()
+    {
+        $session = session();
+        if (empty($session->get('logged_in'))) {
+            return redirect()->to(base_url('/login'));
         }
 
-        $conditions = $perfil['condiciones_medicas'];
-        $allergies = explode(',', $perfil['alergias']);
-        $intolerances = explode(',', $perfil['intolerancias']);
-        $dietType = $perfil['tipo_dieta'];
-
-        // Llamada a la API de recetas
-        $recetas = $this->obtenerRecetas($conditions);
-
-        // Filtrar recetas
-        $recetas_filtradas = $this->filtrarRecetas($recetas, $allergies, $intolerances, $dietType);
-
-        // Obtener detalles nutricionales
-        $recetas_con_nutricion = $this->obtenerDetallesNutricionales($recetas_filtradas);
-
-        // Devolver la respuesta en JSON
-        return $this->response->setJSON(['recetas' => $recetas_con_nutricion]);
-    }
-    // recetas nutricionales
-    private function obtenerRecetas($condiciones)
-    {
-        $url = "https://api.edamam.com/search?q={$condiciones}&app_id={$this->api_id_recetas}&app_key={$this->api_key_recetas}&from=0&to=10";
-
-        try {
-            $response = file_get_contents($url);
-            return json_decode($response, true)['hits'];
-        } catch (\Exception $e) {
-            // Manejo de error
-            return [];
+        $userId = $session->get('id');
+        $perfil = $this->usuario->find($userId);
+        if (!$perfil) {
+            return redirect()->to(base_url('/perfil'));
         }
-    }
-    // filtrar las recetas por alergias, intolerancias y tipo de dieta
-    private function filtrarRecetas($recetas, $allergies, $intolerances, $dietTypes)
-    {
-        return array_filter($recetas, function ($receta) use ($allergies, $intolerances, $dietTypes) {
-            $ingredients = $receta['recipe']['ingredientLines'];
-            $include = true;
 
-            foreach ($allergies as $allergy) {
-                if (stripos(implode(' ', $ingredients), $allergy) !== false) {
-                    $include = false;
+        $resultado = $this->generarRecomendacionInteligente($perfil);
+
+        echo view('layout/admin/header');
+        echo view('layout/admin/navbar');
+        echo view('layout/admin/sidebar');
+        echo view('layout/recomendaciones/ia', [
+            'userId'    => $userId,
+            'perfil'    => $perfil,
+            'resultado' => $resultado,
+        ]);
+        echo view('layout/admin/footer');
+    }
+
+    public function regenerarIa()
+    {
+        if (empty(session()->get('logged_in'))) {
+            return $this->response->setStatusCode(401)->setJSON(['ok' => false, 'message' => 'Sesión expirada.']);
+        }
+        $perfil = $this->usuario->find(session()->get('id'));
+        if (!$perfil) {
+            return $this->response->setJSON(['ok' => false, 'message' => 'Perfil no encontrado.']);
+        }
+        $res = $this->generarRecomendacionInteligente($perfil);
+        return $this->response->setJSON(['ok' => true, 'data' => $res]);
+    }
+
+    private function generarRecomendacionInteligente(array $perfil): array
+    {
+        $peso = max(30, (float) ($perfil['peso'] ?: 70));
+        $alturaCm = max(120, (float) ($perfil['altura'] ?: 170));
+        $alturaM = $alturaCm / 100;
+        $edad = max(15, (int) ($perfil['edad'] ?: 28));
+        $genero = strtolower((string) ($perfil['genero'] ?: 'masculino'));
+        $imc = round($peso / ($alturaM * $alturaM), 1);
+
+        if ($imc < 18.5) $catImc = 'Bajo peso';
+        elseif ($imc < 25) $catImc = 'Peso saludable';
+        elseif ($imc < 30) $catImc = 'Sobrepeso';
+        else $catImc = 'Obesidad';
+
+        // Fórmula Mifflin-St Jeor
+        $tmb = ($genero === 'femenino')
+            ? (10 * $peso) + (6.25 * $alturaCm) - (5 * $edad) - 161
+            : (10 * $peso) + (6.25 * $alturaCm) - (5 * $edad) + 5;
+
+        $actividad = strtolower((string) ($perfil['nivel_actividad'] ?: 'moderado'));
+        $factor = $actividad === 'alto' ? 1.725 : ($actividad === 'bajo' ? 1.375 : 1.55);
+        $calMantenimiento = (int) round($tmb * $factor);
+
+        $objetivo = strtolower((string) ($perfil['objetivo_salud'] ?: 'mantener salud'));
+        $calObjetivo = $objetivo === 'bajar peso'
+            ? max(1300, $calMantenimiento - 400)
+            : ($objetivo === 'aumentar musculo' ? $calMantenimiento + 300 : $calMantenimiento);
+
+        $protG = (int) round($peso * ($objetivo === 'aumentar musculo' ? 2.0 : 1.6));
+        $grasG = (int) round(($calObjetivo * 0.27) / 9);
+        $carbG = max(50, (int) round(($calObjetivo - ($protG * 4) - ($grasG * 9)) / 4));
+        $aguaLitros = round($peso * 0.035, 1);
+
+        // Intentar Google Gemini API si el Admin la activó y configuró clave
+        $cfgModel = new AppConfigModel();
+        $cfg = $cfgModel->obtenerConfig(true);
+        $fuente = 'Motor Nutricional Inteligente Local';
+        $textoIa = '';
+
+        if (!empty($cfg['gemini_activo']) && !empty($cfg['gemini_api_key'])) {
+            $prompt = "Actúa como nutricionista clínico y entrenador personal. Responde en español, de forma clara, estructurada y práctica (sin markdown excesivo) para este usuario:\n"
+                . "- Edad: {$edad} años | Género: {$genero} | Peso: {$peso} kg | Altura: {$alturaCm} cm | IMC: {$imc} ({$catImc})\n"
+                . "- Nivel de actividad: {$actividad} | Objetivo: {$objetivo}\n"
+                . "- Dieta: " . ($perfil['tipo_dieta'] ?? 'omnívora') . " | Condiciones: " . ($perfil['condiciones_medicas'] ?? 'ninguna') . "\n"
+                . "- Alergias: " . ($perfil['alergias'] ?? 'ninguna') . " | Intolerancias: " . ($perfil['intolerancias'] ?? 'ninguna') . "\n"
+                . "- Meta calórica estimada: {$calObjetivo} kcal (P: {$protG}g, C: {$carbG}g, G: {$grasG}g)\n\n"
+                . "Entrega:\n1. Evaluación nutricional breve.\n2. Plan de alimentación sugerido (Desayuno, Almuerzo, Cena y Snack).\n3. Rutina de ejercicio semanal recomendada.\n4. 4 hábitos clave de hidratación y descanso.";
+
+            $modelo = preg_replace('/[^a-zA-Z0-9._-]/', '', (string) ($cfg['gemini_modelo'] ?: 'gemini-2.0-flash'));
+            $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $modelo . ':generateContent?key=' . urlencode($cfg['gemini_api_key']);
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 20,
+                CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+                CURLOPT_POSTFIELDS     => json_encode([
+                    'contents' => [['parts' => [['text' => $prompt]]]],
+                ]),
+            ]);
+            $resp = curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($code >= 200 && $code < 300 && $resp) {
+                $json = json_decode($resp, true);
+                $cand = $json['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                if (trim((string) $cand) !== '') {
+                    $textoIa = trim((string) $cand);
+                    $fuente = 'Google Gemini (' . $modelo . ')';
+                }
+            }
+        }
+
+        // Sugerir menú de 1 día con recetas reales del catálogo local filtradas por su perfil
+        $recetasPerfil = $this->recetaModel->recomendarPorPerfil($perfil);
+        $menuSugerido = [];
+        foreach (['Desayuno', 'Almuerzo', 'Cena', 'Snack'] as $cat) {
+            foreach ($recetasPerfil as $r) {
+                if (strcasecmp((string) $r['categoria'], $cat) === 0) {
+                    $menuSugerido[$cat] = $r;
                     break;
                 }
             }
-
-            foreach ($intolerances as $intolerance) {
-                if (stripos(implode(' ', $ingredients), $intolerance) !== false) {
-                    $include = false;
-                    break;
-                }
-            }
-            // foreach ($dietTypes as $dietType) {
-            //     if (stripos(implode(' ', $ingredients), $dietType) !== false) {
-            //         $include = false;
-            //         break;
-            //     }
-            // }
-
-
-            // Agregar lógica adicional para dietType si es necesario
-
-            return $include;
-        });
-    }
-    //  obtener los detalles nutricionales de cada receta filtrada
-    private function obtenerDetallesNutricionales($recetas_filtradas)
-    {
-        $recetas_con_nutricion = [];
-        foreach ($recetas_filtradas as $receta) {
-            $ingredients = $receta['recipe']['ingredientLines'];
-            $nutricional_url = "https://api.edamam.com/api/nutrition-details?app_id={$this->api_id_nutricional}&app_key={$this->api_key_nutricional}";
-            $nutricional_data = [
-                'ingredients' => $ingredients
-            ];
-
-            $options = [
-                'http' => [
-                    'header'  => "Content-Type: application/json\r\n",
-                    'method'  => 'POST',
-                    'content' => json_encode($nutricional_data),
-                ],
-            ];
-            $context  = stream_context_create($options);
-            $nutricional_response = @file_get_contents($nutricional_url, false, $context);
-
-            if ($nutricional_response === FALSE) {
-                $receta['nutrition'] = ['error' => 'No se pudo obtener información nutricional'];
-            } else {
-                $nutricional_data = json_decode($nutricional_response, true);
-                $receta['nutrition'] = $nutricional_data;
-            }
-
-            $recetas_con_nutricion[] = $receta;
         }
 
-        return $recetas_con_nutricion;
+        if ($textoIa === '') {
+            $consejoObj = $objetivo === 'bajar peso'
+                ? 'Mantén un déficit calórico moderado (~400 kcal/día), prioriza proteína en cada comida para preservar masa muscular y combina 3 días de fuerza con 150 min/semana de caminata rápida o cardio suave.'
+                : ($objetivo === 'aumentar musculo'
+                    ? 'Asegura un superávit controlado (~300 kcal/día), alcanza tus ' . $protG . 'g de proteína diarios repartidos en 4 tomas y realiza entrenamiento de fuerza progresivo 4 veces por semana.'
+                    : 'Mantén una alimentación equilibrada basada en alimentos naturales, 30 minutos de actividad física diaria y control de porciones.');
+
+            $textoIa = "1. EVALUACIÓN DE TU PERFIL:\n"
+                . "Tu Índice de Masa Corporal (IMC) es de {$imc} ({$catImc}) con una tasa metabólica basal aproximada de " . round($tmb) . " kcal/día. Para tu objetivo de \"{$objetivo}\" con actividad {$actividad}, recomendamos ~{$calObjetivo} kcal diarias.\n\n"
+                . "2. DISTRIBUCIÓN DE MACRONUTRIENTES RECOMENDADA:\n"
+                . "• Proteínas: {$protG} g/día (construcción y saciedad)\n"
+                . "• Carbohidratos complejos: {$carbG} g/día (energía sostenida)\n"
+                . "• Grasas saludables: {$grasG} g/día (salud hormonal y cerebral)\n"
+                . "• Hidratación mínima sugerida: {$aguaLitros} litros de agua al día.\n\n"
+                . "3. ESTRATEGIA DE EJERCICIO Y HÁBITOS:\n"
+                . "{$consejoObj}\n\n"
+                . "4. RECOMENDACIONES SEGÚN TUS RESTRICCIONES:\n"
+                . "Se priorizaron recetas compatibles con dieta \"" . ($perfil['tipo_dieta'] ?: 'equilibrada') . "\" evitando alérgenos (" . ($perfil['alergias'] ?: 'ninguno') . ") e intolerancias (" . ($perfil['intolerancias'] ?: 'ninguna') . ").";
+        }
+
+        return [
+            'fuente'        => $fuente,
+            'imc'           => $imc,
+            'cat_imc'       => $catImc,
+            'cal_objetivo'  => $calObjetivo,
+            'prot_g'        => $protG,
+            'carb_g'        => $carbG,
+            'gras_g'        => $grasG,
+            'agua_litros'   => $aguaLitros,
+            'texto'         => $textoIa,
+            'menu_sugerido' => $menuSugerido,
+        ];
     }
 }
