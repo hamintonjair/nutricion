@@ -48,6 +48,20 @@
             background-color: #0f766e !important;
             color: #ffffff !important;
         }
+        .side-menu .nav-2-level {
+            background-color: #0b3b38 !important;
+        }
+        .side-menu .nav-2-level > li > a {
+            color: #ccfbf1 !important;
+            background-color: transparent !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .side-menu .nav-2-level > li > a:hover,
+        .side-menu .nav-2-level > li > a:focus,
+        .side-menu .nav-2-level > li > a.active {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+        }
         .side-menu .heading {
             color: #99f6e4 !important;
             font-weight: 700;
